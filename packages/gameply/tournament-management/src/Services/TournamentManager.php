@@ -237,6 +237,18 @@ class TournamentManager
                 ]);
             }
 
+            for ($roundIndex = 1; $roundIndex < count($rounds); $roundIndex++) {
+                $roundMatchCount = (int) ($slotCount / (2 ** ($roundIndex + 1)));
+
+                for ($matchNumber = 1; $matchNumber <= $roundMatchCount; $matchNumber++) {
+                    $rounds[$roundIndex]->matches()->create([
+                        'tournament_id' => $tournament->id,
+                        'match_number' => $matchNumber,
+                        'status' => 'pending',
+                    ]);
+                }
+            }
+
             $this->advanceAutomaticByes($rounds);
 
             return $tournament->rounds()->with('matches')->orderBy('round_number')->get()->all();
