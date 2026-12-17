@@ -3,6 +3,7 @@
 namespace App\Services\Modules;
 
 use App\Models\PlatformModule;
+use App\Services\Audit\AuditLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +14,7 @@ class ModuleRegistry
     public function __construct(private readonly AuditLogger $auditLogger)
     {
     }
+
     /**
      * Register trusted module metadata. This does not execute module code.
      *
