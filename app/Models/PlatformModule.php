@@ -10,10 +10,12 @@ class PlatformModule extends Model
         'module_id',
         'name',
         'version',
+        'validated_at',
         'module_type',
         'status',
         'provider_class',
         'manifest',
+        'validation_report',
         'installed_at',
         'enabled_at',
     ];
@@ -22,6 +24,8 @@ class PlatformModule extends Model
     {
         return [
             'manifest' => 'array',
+            'validated_at' => 'immutable_datetime',
+            'validation_report' => 'array',
             'installed_at' => 'immutable_datetime',
             'enabled_at' => 'immutable_datetime',
         ];
