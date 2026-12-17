@@ -6,8 +6,8 @@ use Gameply\TournamentManagement\Models\Tournament;
 use Gameply\TournamentManagement\Models\TournamentParticipant;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use RuntimeException;
 
 class TournamentManager
