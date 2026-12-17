@@ -76,4 +76,26 @@ class ModuleRegistryTest extends TestCase
             'type' => 'game',
         ]);
     }
+
+    public function test_enabled_module_metadata_cannot_be_changed_until_disabled(): void
+    {
+        $registry = app(ModuleRegistry::class);
+        $registry->register([
+            'id' => 'gameply.locked-module',
+            'name' => 'Locked Module',
+            'version' => '1.0.0',
+            'type' => 'addon',
+        ]);
+        $registry->install('gameply.locked-module');
+        $registry->enable('gameply.locked-module');
+
+        $this->expectException(RuntimeException::class);
+        $registry->register([
+            'id' => 'gameply.locked-module',
+            'name' => 'Locked Module',
+            'version' => '2.0.0',
+            'type' => 'addon',
+        ]);
+    }
+
 }
