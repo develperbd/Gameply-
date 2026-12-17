@@ -22,6 +22,11 @@ class Tournament extends Model
         'settings',
     ];
 
+    public function getTable(): string
+    {
+        return (string) config('tournament-management.table_prefix', 'gameply_').'tournaments';
+    }
+
     protected function casts(): array
     {
         return [
