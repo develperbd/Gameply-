@@ -104,5 +104,4 @@ class TournamentRoutesTest extends TestCase
 
         $response->assertOk()->assertJsonPath('data.status', 'completed');
     }
-
 }
