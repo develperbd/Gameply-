@@ -4,6 +4,8 @@ A standalone Laravel package for tournament creation, registration, capacity con
 
 ## Standalone installation
 
+See [INSTALLATION.md](INSTALLATION.md) for the complete clean-host installation steps.
+
 This package is designed to work in a compatible Laravel application without Gameply Core.
 
 1. Add the package to your Composer repository or install the release archive according to the release-specific installation guide.
