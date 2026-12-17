@@ -44,6 +44,10 @@ A standalone add-on uses Laravel package conventions:
 ## 5. Module lifecycle
 States: discovered → validated → installed → enabled → disabled → upgrade-pending → removed.
 
+- Registration stores declarative metadata only; it does not load or execute provider code.
+- Validation checks the declared module API version, provider class-name syntax, permission identifiers, and installed dependencies.
+- Validation produces a timestamped report and audit event before the install transition is allowed.
+- The current registry does not download, unpack, or execute arbitrary packages. Package code must be installed through a trusted Composer/release process.
 - Validate package metadata and compatibility before install.
 - Run migrations transactionally where supported.
 - Record module version and migration state.
