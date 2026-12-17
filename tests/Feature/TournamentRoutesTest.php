@@ -31,14 +31,14 @@ class TournamentRoutesTest extends TestCase
 
     public function test_authenticated_player_can_register_only_after_host_gate_authorization(): void
     {
-        Gate::define('register-for-tournament', fn (User $user, $tournament): bool => $user->id === 1);
-
         $user = User::query()->create([
             'username' => 'route-player',
             'name' => 'Route Player',
             'email' => 'route-player@example.test',
             'password' => 'a-long-test-password',
         ]);
+        Gate::define('register-for-tournament', fn (User $subject, $tournament): bool => $subject->is($user));
+
         $manager = app(TournamentManager::class);
         $tournament = $manager->create(['title' => 'Route Registration Cup']);
         $manager->openRegistration($tournament->id);
