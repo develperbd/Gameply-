@@ -289,6 +289,10 @@ class TournamentManager
             $feeders = $previousRound->matches()->orderBy('match_number')->get();
 
             foreach ($nextRound->matches()->orderBy('match_number')->get() as $nextMatch) {
+                if ($nextMatch->status === 'completed' && $nextMatch->participant_one_score !== null) {
+                    continue;
+                }
+
                 $left = $feeders->get(($nextMatch->match_number - 1) * 2);
                 $right = $feeders->get((($nextMatch->match_number - 1) * 2) + 1);
                 $one = $left?->winner_participant_id;
@@ -319,7 +323,13 @@ class TournamentManager
             ->first();
 
         if ($nextRound !== null) {
-            $this->advanceAutomaticByes([$round, $nextRound]);
+            $rounds = $round->tournament->rounds()
+                ->with('matches')
+                ->orderBy('round_number')
+                ->get()
+                ->all();
+
+            $this->advanceAutomaticByes($rounds);
         }
     }
 
