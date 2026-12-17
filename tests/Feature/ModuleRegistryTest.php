@@ -87,6 +87,7 @@ class ModuleRegistryTest extends TestCase
             'version' => '1.0.0',
             'type' => 'addon',
         ]);
+        $registry->validate('gameply.locked-module');
         $registry->install('gameply.locked-module');
         $registry->enable('gameply.locked-module');
 
