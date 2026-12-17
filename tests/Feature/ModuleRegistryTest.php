@@ -33,6 +33,7 @@ class ModuleRegistryTest extends TestCase
         ]);
         $this->assertSame('discovered', $module->status);
         $this->assertSame(1, PlatformModule::query()->count());
+        $this->assertDatabaseHas('audit_events', ['event' => 'module.registered']);
     }
 
     public function test_module_lifecycle_transitions_are_enforced(): void
