@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Authorization\RoleAssignmentService;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
 
 class RolePermissionTest extends TestCase
@@ -29,6 +30,7 @@ class RolePermissionTest extends TestCase
         $this->assertTrue($user->hasRole('super-admin'));
         $this->assertTrue($user->hasPermissionTo('games.manage'));
         $this->assertTrue($user->hasPermissionTo('addons.manage'));
+        $this->assertTrue(Gate::forUser($user)->allows('games.manage'));
 
         $service->revoke($user, 'super-admin');
 
@@ -51,5 +53,6 @@ class RolePermissionTest extends TestCase
 
         $this->assertTrue($user->hasRole('player'));
         $this->assertFalse($user->hasPermissionTo('users.manage'));
+        $this->assertFalse(Gate::forUser($user)->allows('users.manage'));
     }
 }
