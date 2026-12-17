@@ -113,7 +113,7 @@ class ModuleRegistry
             $module = $this->lockedModule($moduleId);
 
             if ($module->status !== 'validated' || $module->validated_at === null) {
-                throw new RuntimeException('Only discovered or disabled modules can be installed.');
+                throw new RuntimeException('Only validated modules can be installed.');
             }
 
             $module->forceFill([
