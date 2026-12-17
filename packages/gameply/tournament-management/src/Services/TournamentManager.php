@@ -262,6 +262,13 @@ class TournamentManager
         int $winnerParticipantId,
     ): TournamentMatch {
         return DB::transaction(function () use ($matchId, $participantOneScore, $participantTwoScore, $winnerParticipantId): TournamentMatch {
+            $match = TournamentMatch::query()->findOrFail($matchId);
+            $tournament = $this->lockedTournament($match->tournament_id);
+
+            if ($tournament->status !== 'in_progress') {
+                throw new RuntimeException('Match results can only be recorded while the tournament is in progress.');
+            }
+
             $match = TournamentMatch::query()->lockForUpdate()->findOrFail($matchId);
 
             if ($match->status !== 'pending' || $match->participant_one_id === null || $match->participant_two_id === null) {
