@@ -11,7 +11,10 @@ use RuntimeException;
 
 class ModuleRegistry
 {
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly ModuleManifestValidator $manifestValidator,
+    ) {}
 
     /**
      * Register trusted module metadata. This does not execute module code.
@@ -65,12 +68,39 @@ class ModuleRegistry
         });
     }
 
+    public function validate(string $moduleId): PlatformModule
+    {
+        return DB::transaction(function () use ($moduleId): PlatformModule {
+            $module = $this->lockedModule($moduleId);
+
+            if ($module->status !== 'discovered') {
+                throw new RuntimeException('Only discovered modules can be validated.');
+            }
+
+            $report = $this->manifestValidator->validate($module);
+
+            $module->forceFill([
+                'status' => 'validated',
+                'validated_at' => now(),
+                'validation_report' => $report,
+            ])->save();
+
+            $module->refresh();
+            $this->auditLogger->record('module.validated', PlatformModule::class, $module->id, [
+                'module_id' => $module->module_id,
+                'api_version' => $report['api_version'],
+            ]);
+
+            return $module;
+        });
+    }
+
     public function install(string $moduleId): PlatformModule
     {
         return DB::transaction(function () use ($moduleId): PlatformModule {
             $module = $this->lockedModule($moduleId);
 
-            if (in_array($module->status, ['discovered', 'disabled'], true) === false) {
+            if ($module->status !== 'validated' || $module->validated_at === null) {
                 throw new RuntimeException('Only discovered or disabled modules can be installed.');
             }
 
