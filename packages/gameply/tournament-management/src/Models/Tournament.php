@@ -41,6 +41,16 @@ class Tournament extends Model
         ];
     }
 
+    public function rounds(): HasMany
+    {
+        return $this->hasMany(TournamentRound::class);
+    }
+
+    public function matches(): HasMany
+    {
+        return $this->hasMany(TournamentMatch::class);
+    }
+
     public function participants(): HasMany
     {
         return $this->hasMany(TournamentParticipant::class);
