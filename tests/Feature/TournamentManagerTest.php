@@ -175,4 +175,21 @@ class TournamentManagerTest extends TestCase
         $this->expectException(RuntimeException::class);
         $manager->complete($tournament->id);
     }
+
+    public function test_match_results_are_rejected_after_tournament_cancellation(): void
+    {
+        $manager = app(TournamentManager::class);
+        $tournament = $manager->create(['title' => 'Cancelled Match Cup', 'minimum_participants' => 2]);
+        $manager->openRegistration($tournament->id);
+        $manager->registerParticipant($tournament->id, 'cancelled-1', 'Cancelled One');
+        $manager->registerParticipant($tournament->id, 'cancelled-2', 'Cancelled Two');
+        $manager->start($tournament->id);
+        $rounds = $manager->generateSingleEliminationBracket($tournament->id);
+        $match = $rounds[0]->matches[0];
+        $manager->cancel($tournament->id);
+
+        $this->expectException(RuntimeException::class);
+        $manager->recordMatchResult($match->id, 2, 0, $match->participant_one_id);
+    }
+
 }
