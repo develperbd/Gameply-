@@ -46,6 +46,7 @@ class ModuleRegistryTest extends TestCase
             'type' => 'addon',
         ]);
 
+        $this->assertSame('validated', $registry->validate('gameply.tournament')->status);
         $this->assertSame('installed', $registry->install('gameply.tournament')->status);
         $this->assertSame('enabled', $registry->enable('gameply.tournament')->status);
         $this->assertSame('disabled', $registry->disable('gameply.tournament')->status);
@@ -96,5 +97,49 @@ class ModuleRegistryTest extends TestCase
             'version' => '2.0.0',
             'type' => 'addon',
         ]);
+    }
+
+    public function test_install_requires_successful_manifest_validation(): void
+    {
+        $registry = app(ModuleRegistry::class);
+        $registry->register([
+            'id' => 'gameply.unvalidated',
+            'name' => 'Unvalidated Module',
+            'version' => '1.0.0',
+            'type' => 'addon',
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $registry->install('gameply.unvalidated');
+    }
+
+    public function test_manifest_validation_rejects_an_incompatible_platform_api_version(): void
+    {
+        $registry = app(ModuleRegistry::class);
+        $registry->register([
+            'id' => 'gameply.incompatible',
+            'name' => 'Incompatible Module',
+            'version' => '1.0.0',
+            'type' => 'addon',
+            'manifest' => ['api_version' => '99.0'],
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $registry->validate('gameply.incompatible');
+    }
+
+    public function test_manifest_validation_rejects_missing_dependencies(): void
+    {
+        $registry = app(ModuleRegistry::class);
+        $registry->register([
+            'id' => 'gameply.dependent',
+            'name' => 'Dependent Module',
+            'version' => '1.0.0',
+            'type' => 'addon',
+            'manifest' => ['dependencies' => ['gameply.missing']],
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $registry->validate('gameply.dependent');
     }
 }
