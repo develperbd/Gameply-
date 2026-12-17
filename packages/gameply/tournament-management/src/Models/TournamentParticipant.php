@@ -16,6 +16,11 @@ class TournamentParticipant extends Model
         'registered_at',
     ];
 
+    public function getTable(): string
+    {
+        return (string) config('tournament-management.table_prefix', 'gameply_').'tournament_participants';
+    }
+
     protected function casts(): array
     {
         return [
