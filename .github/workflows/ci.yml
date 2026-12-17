@@ -31,6 +31,12 @@ jobs:
       - name: Validate Composer manifest
         run: composer validate --no-check-publish
 
+      - name: Validate standalone add-on manifests
+        run: |
+          find packages -name composer.json -print0 | while IFS= read -r -d '' manifest; do
+            composer validate --no-check-publish "$manifest"
+          done
+
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
