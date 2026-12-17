@@ -29,23 +29,40 @@ class ModuleRegistry
             'manifest' => ['nullable', 'array'],
         ])->validate();
 
-        $module = PlatformModule::query()->updateOrCreate(
-            ['module_id' => $validated['id']],
-            [
-                'name' => $validated['name'],
-                'version' => $validated['version'],
-                'module_type' => $validated['type'],
-                'provider_class' => $validated['provider'] ?? null,
-                'manifest' => $validated['manifest'] ?? [],
-            ],
-        )->refresh();
+        return DB::transaction(function () use ($validated): PlatformModule {
+            $existing = PlatformModule::query()
+                ->where('module_id', $validated['id'])
+                ->lockForUpdate()
+                ->first();
 
-        $this->auditLogger->record('module.registered', PlatformModule::class, $module->id, [
-            'module_id' => $module->module_id,
-            'version' => $module->version,
-        ]);
+            if ($existing?->status === 'enabled') {
+                $metadataChanged = $existing->version !== $validated['version']
+                    || $existing->provider_class !== ($validated['provider'] ?? null)
+                    || $existing->manifest !== ($validated['manifest'] ?? []);
 
-        return $module;
+                if ($metadataChanged) {
+                    throw new RuntimeException('Disable a module before changing its registered metadata.');
+                }
+            }
+
+            $module = PlatformModule::query()->updateOrCreate(
+                ['module_id' => $validated['id']],
+                [
+                    'name' => $validated['name'],
+                    'version' => $validated['version'],
+                    'module_type' => $validated['type'],
+                    'provider_class' => $validated['provider'] ?? null,
+                    'manifest' => $validated['manifest'] ?? [],
+                ],
+            )->refresh();
+
+            $this->auditLogger->record('module.registered', PlatformModule::class, $module->id, [
+                'module_id' => $module->module_id,
+                'version' => $module->version,
+            ]);
+
+            return $module;
+        });
     }
 
     public function install(string $moduleId): PlatformModule
