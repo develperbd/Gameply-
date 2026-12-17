@@ -55,7 +55,7 @@ class ModuleRegistry
         return DB::transaction(function () use ($moduleId): PlatformModule {
             $module = $this->lockedModule($moduleId);
 
-            if (! in_array($module->status, ['discovered', 'disabled'], true)) {
+            if (!in_array($module->status, ['discovered', 'disabled'], true)) {
                 throw new RuntimeException('Only discovered or disabled modules can be installed.');
             }
 
@@ -77,7 +77,7 @@ class ModuleRegistry
         return DB::transaction(function () use ($moduleId): PlatformModule {
             $module = $this->lockedModule($moduleId);
 
-            if (! in_array($module->status, ['installed', 'disabled'], true) || $module->installed_at === null) {
+            if (!in_array($module->status, ['installed', 'disabled'], true) || $module->installed_at === null) {
                 throw new RuntimeException('Only installed modules can be enabled.');
             }
 
