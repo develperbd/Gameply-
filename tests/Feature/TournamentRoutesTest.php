@@ -53,5 +53,4 @@ class TournamentRoutesTest extends TestCase
             'participant_ref' => (string) $user->id,
         ]);
     }
-
 }
