@@ -27,7 +27,7 @@ Every entry below is a separate planned product, not a category bundle. Each mus
 
 ## Release status
 
-- **Tournament Management:** initial standalone package foundation committed; not marketplace-ready.
+- **Tournament Management:** standalone package now includes tournament lifecycle, participant registration, single-elimination bracket generation, automatic byes, match scoring, result validation, winner advancement, secured HTTP endpoints, and host-defined Laravel Gate authorization. CI tests cover its core workflows; it is still not marketplace-ready.
 - **All other products:** planned only; no implementation or release is implied.
 
 ## Product acceptance
