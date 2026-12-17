@@ -97,5 +97,4 @@ class ModuleRegistryTest extends TestCase
             'type' => 'addon',
         ]);
     }
-
 }
