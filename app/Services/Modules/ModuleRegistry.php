@@ -11,9 +11,7 @@ use RuntimeException;
 
 class ModuleRegistry
 {
-    public function __construct(private readonly AuditLogger $auditLogger)
-    {
-    }
+    public function __construct(private readonly AuditLogger $auditLogger) {}
 
     /**
      * Register trusted module metadata. This does not execute module code.
