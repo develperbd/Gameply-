@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use Gameply\TournamentManagement\Models\Tournament;
 use Gameply\TournamentManagement\Services\TournamentManager;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
