@@ -1,0 +1,27 @@
+{
+  "name": "gameply/tournament-management",
+  "description": "Standalone tournament management package for Laravel applications, with optional Gameply integration.",
+  "type": "library",
+  "license": "proprietary",
+  "require": {
+    "php": "^8.3",
+    "illuminate/contracts": "^13.0",
+    "illuminate/database": "^13.0",
+    "illuminate/support": "^13.0",
+    "illuminate/validation": "^13.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Gameply\\TournamentManagement\\": "src/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Gameply\\TournamentManagement\\TournamentManagementServiceProvider"
+      ]
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
