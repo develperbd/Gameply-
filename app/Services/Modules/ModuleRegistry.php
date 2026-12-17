@@ -35,7 +35,7 @@ class ModuleRegistry
                 'provider_class' => $validated['provider'] ?? null,
                 'manifest' => $validated['manifest'] ?? [],
             ],
-        );
+        )->refresh();
     }
 
     public function install(string $moduleId): PlatformModule
