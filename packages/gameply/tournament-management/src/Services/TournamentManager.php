@@ -2,10 +2,10 @@
 
 namespace Gameply\TournamentManagement\Services;
 
-use Gameply\TournamentManagement\Models\Tournament;
-use Gameply\TournamentManagement\Models\TournamentParticipant;
 use Gameply\TournamentManagement\Models\TournamentMatch;
+use Gameply\TournamentManagement\Models\TournamentParticipant;
 use Gameply\TournamentManagement\Models\TournamentRound;
+use Gameply\TournamentManagement\Models\Tournament;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
