@@ -11,6 +11,7 @@ use Tests\TestCase;
 
 class TournamentManagerTest extends TestCase
 {
+
     use RefreshDatabase;
 
     public function test_it_creates_and_runs_a_tournament_lifecycle(): void
