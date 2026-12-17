@@ -53,7 +53,7 @@ class ModuleManifestValidator
 
             $available = PlatformModule::query()
                 ->where('module_id', $dependency)
-                ->whereIn('status', ['validated', 'installed', 'enabled', 'disabled'])
+                ->whereIn('status', ['installed', 'enabled', 'disabled'])
                 ->exists();
 
             if (! $available) {
