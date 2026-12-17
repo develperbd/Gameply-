@@ -194,7 +194,6 @@ class TournamentManagerTest extends TestCase
         $manager->recordMatchResult($match->id, 2, 0, $match->participant_one_id);
     }
 
-
     public function test_management_route_requires_the_host_application_gate_ability(): void
     {
         $user = User::query()->create([
