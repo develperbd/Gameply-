@@ -84,4 +84,96 @@ class TournamentManagerTest extends TestCase
         $this->assertSame($first->id, $duplicate->id);
         $this->assertSame(1, $tournament->participants()->count());
     }
+
+    public function test_single_elimination_bracket_advances_winners_to_the_final(): void
+    {
+        $manager = app(TournamentManager::class);
+        $tournament = $manager->create(['title' => 'Four Player Bracket', 'minimum_participants' => 4]);
+        $manager->openRegistration($tournament->id);
+
+        foreach (range(1, 4) as $number) {
+            $manager->registerParticipant($tournament->id, 'bracket-player-'.$number, 'Bracket Player '.$number);
+        }
+
+        $manager->start($tournament->id);
+        $rounds = $manager->generateSingleEliminationBracket($tournament->id);
+        $this->assertCount(2, $rounds);
+        $this->assertCount(2, $rounds[0]->matches);
+        $this->assertCount(1, $rounds[1]->matches);
+
+        $first = $rounds[0]->matches[0];
+        $second = $rounds[0]->matches[1];
+        $firstWinner = $first->participant_one_id;
+        $secondWinner = $second->participant_two_id;
+        $manager->recordMatchResult($first->id, 2, 0, $firstWinner);
+        $manager->recordMatchResult($second->id, 0, 3, $secondWinner);
+
+        $final = $rounds[1]->matches[0]->fresh();
+        $this->assertSame($firstWinner, $final->participant_one_id);
+        $this->assertSame($secondWinner, $final->participant_two_id);
+        $this->assertSame('pending', $final->status);
+    }
+
+    public function test_single_elimination_bracket_assigns_automatic_byes(): void
+    {
+        $manager = app(TournamentManager::class);
+        $tournament = $manager->create(['title' => 'Three Player Bracket', 'minimum_participants' => 3]);
+        $manager->openRegistration($tournament->id);
+
+        foreach (range(1, 3) as $number) {
+            $manager->registerParticipant($tournament->id, 'bye-player-'.$number, 'Bye Player '.$number);
+        }
+
+        $manager->start($tournament->id);
+        $rounds = $manager->generateSingleEliminationBracket($tournament->id);
+
+        $this->assertSame('completed', $rounds[0]->matches[1]->status);
+        $this->assertNotNull($rounds[0]->matches[1]->winner_participant_id);
+        $this->assertSame('pending', $rounds[1]->matches[0]->status);
+        $this->assertNotNull($rounds[1]->matches[0]->participant_two_id);
+    }
+
+    public function test_bracket_cannot_be_generated_twice(): void
+    {
+        $manager = app(TournamentManager::class);
+        $tournament = $manager->create(['title' => 'One Bracket Only', 'minimum_participants' => 2]);
+        $manager->openRegistration($tournament->id);
+        $manager->registerParticipant($tournament->id, 'once-1', 'Once One');
+        $manager->registerParticipant($tournament->id, 'once-2', 'Once Two');
+        $manager->start($tournament->id);
+        $manager->generateSingleEliminationBracket($tournament->id);
+
+        $this->expectException(RuntimeException::class);
+        $manager->generateSingleEliminationBracket($tournament->id);
+    }
+
+    public function test_match_result_rejects_a_declared_winner_that_disagrees_with_scores(): void
+    {
+        $manager = app(TournamentManager::class);
+        $tournament = $manager->create(['title' => 'Score Validation Cup', 'minimum_participants' => 2]);
+        $manager->openRegistration($tournament->id);
+        $manager->registerParticipant($tournament->id, 'score-1', 'Score One');
+        $manager->registerParticipant($tournament->id, 'score-2', 'Score Two');
+        $manager->start($tournament->id);
+        $rounds = $manager->generateSingleEliminationBracket($tournament->id);
+        $match = $rounds[0]->matches[0];
+
+        $this->expectException(RuntimeException::class);
+        $manager->recordMatchResult($match->id, 5, 1, $match->participant_two_id);
+    }
+
+    public function test_tournament_cannot_complete_while_bracket_matches_are_pending(): void
+    {
+        $manager = app(TournamentManager::class);
+        $tournament = $manager->create(['title' => 'Incomplete Cup', 'minimum_participants' => 2]);
+        $manager->openRegistration($tournament->id);
+        $manager->registerParticipant($tournament->id, 'pending-1', 'Pending One');
+        $manager->registerParticipant($tournament->id, 'pending-2', 'Pending Two');
+        $manager->start($tournament->id);
+        $manager->generateSingleEliminationBracket($tournament->id);
+
+        $this->expectException(RuntimeException::class);
+        $manager->complete($tournament->id);
+    }
+
 }
