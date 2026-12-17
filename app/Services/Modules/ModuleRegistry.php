@@ -10,6 +10,9 @@ use RuntimeException;
 
 class ModuleRegistry
 {
+    public function __construct(private readonly AuditLogger $auditLogger)
+    {
+    }
     /**
      * Register trusted module metadata. This does not execute module code.
      *
@@ -26,7 +29,7 @@ class ModuleRegistry
             'manifest' => ['nullable', 'array'],
         ])->validate();
 
-        return PlatformModule::query()->updateOrCreate(
+        $module = PlatformModule::query()->updateOrCreate(
             ['module_id' => $validated['id']],
             [
                 'name' => $validated['name'],
@@ -36,6 +39,13 @@ class ModuleRegistry
                 'manifest' => $validated['manifest'] ?? [],
             ],
         )->refresh();
+
+        $this->auditLogger->record('module.registered', PlatformModule::class, $module->id, [
+            'module_id' => $module->module_id,
+            'version' => $module->version,
+        ]);
+
+        return $module;
     }
 
     public function install(string $moduleId): PlatformModule
@@ -53,7 +63,10 @@ class ModuleRegistry
                 'enabled_at' => null,
             ])->save();
 
-            return $module->refresh();
+            $module->refresh();
+            $this->auditLogger->record('module.installed', PlatformModule::class, $module->id, ['module_id' => $module->module_id]);
+
+            return $module;
         });
     }
 
@@ -71,7 +84,10 @@ class ModuleRegistry
                 'enabled_at' => now(),
             ])->save();
 
-            return $module->refresh();
+            $module->refresh();
+            $this->auditLogger->record('module.enabled', PlatformModule::class, $module->id, ['module_id' => $module->module_id]);
+
+            return $module;
         });
     }
 
@@ -89,7 +105,10 @@ class ModuleRegistry
                 'enabled_at' => null,
             ])->save();
 
-            return $module->refresh();
+            $module->refresh();
+            $this->auditLogger->record('module.disabled', PlatformModule::class, $module->id, ['module_id' => $module->module_id]);
+
+            return $module;
         });
     }
 
