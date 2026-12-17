@@ -38,25 +38,37 @@ class ModuleRegistry
                 ->lockForUpdate()
                 ->first();
 
-            if ($existing?->status === 'enabled') {
-                $metadataChanged = $existing->version !== $validated['version']
-                    || $existing->provider_class !== ($validated['provider'] ?? null)
-                    || $existing->manifest !== ($validated['manifest'] ?? []);
+            $metadataChanged = $existing !== null && (
+                $existing->name !== $validated['name']
+                || $existing->version !== $validated['version']
+                || $existing->module_type !== $validated['type']
+                || $existing->provider_class !== ($validated['provider'] ?? null)
+                || $existing->manifest !== ($validated['manifest'] ?? [])
+            );
 
-                if ($metadataChanged) {
-                    throw new RuntimeException('Disable a module before changing its registered metadata.');
-                }
+            if ($metadataChanged && ! in_array($existing->status, ['discovered', 'disabled'], true)) {
+                throw new RuntimeException('Disable a module before changing its registered metadata.');
+            }
+
+            $values = [
+                'name' => $validated['name'],
+                'version' => $validated['version'],
+                'module_type' => $validated['type'],
+                'provider_class' => $validated['provider'] ?? null,
+                'manifest' => $validated['manifest'] ?? [],
+            ];
+
+            if ($metadataChanged && $existing?->status === 'disabled') {
+                $values['status'] = 'discovered';
+                $values['validated_at'] = null;
+                $values['validation_report'] = null;
+                $values['installed_at'] = null;
+                $values['enabled_at'] = null;
             }
 
             $module = PlatformModule::query()->updateOrCreate(
                 ['module_id' => $validated['id']],
-                [
-                    'name' => $validated['name'],
-                    'version' => $validated['version'],
-                    'module_type' => $validated['type'],
-                    'provider_class' => $validated['provider'] ?? null,
-                    'manifest' => $validated['manifest'] ?? [],
-                ],
+                $values,
             )->refresh();
 
             $this->auditLogger->record('module.registered', PlatformModule::class, $module->id, [
