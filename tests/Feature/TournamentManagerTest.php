@@ -79,7 +79,10 @@ class TournamentManagerTest extends TestCase
         $manager->openRegistration($tournament->id);
         $manager->registerParticipant($tournament->id, 'player-1', 'Player One');
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
-        $manager->registerParticipant($tournament->id, 'player-1', 'Player One');
+        $first = $tournament->participants()->firstOrFail();
+        $duplicate = $manager->registerParticipant($tournament->id, 'player-1', 'Player One');
+
+        $this->assertSame($first->id, $duplicate->id);
+        $this->assertSame(1, $tournament->participants()->count());
     }
 }
