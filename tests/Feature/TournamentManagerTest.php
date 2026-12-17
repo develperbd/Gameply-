@@ -175,5 +175,4 @@ class TournamentManagerTest extends TestCase
         $this->expectException(RuntimeException::class);
         $manager->complete($tournament->id);
     }
-
 }
