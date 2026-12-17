@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Manage roles', 'slug' => 'roles.manage', 'group_name' => 'users'],
             ['name' => 'Manage game modules', 'slug' => 'games.manage', 'group_name' => 'games'],
             ['name' => 'Manage add-ons', 'slug' => 'addons.manage', 'group_name' => 'addons'],
+            ['name' => 'Manage modules', 'slug' => 'modules.manage', 'group_name' => 'modules'],
             ['name' => 'Manage tournaments', 'slug' => 'tournaments.manage', 'group_name' => 'tournaments'],
             ['name' => 'View audit log', 'slug' => 'audit.view', 'group_name' => 'security'],
         ];
