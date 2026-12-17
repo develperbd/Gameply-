@@ -28,6 +28,12 @@ class TournamentManager
             'settings' => ['nullable', 'array'],
         ])->validate();
 
+        if (isset($data['max_participants'], $data['minimum_participants']) && $data['minimum_participants'] > $data['max_participants']) {
+            throw ValidationException::withMessages([
+                'minimum_participants' => 'Minimum participants cannot exceed the maximum capacity.',
+            ]);
+        }
+
         return Tournament::query()->create([
             ...$data,
             'public_id' => (string) Str::uuid(),
@@ -44,6 +50,10 @@ class TournamentManager
 
             if ($tournament->status !== 'draft') {
                 throw new RuntimeException('Registration can only be opened for a draft tournament.');
+            }
+
+            if ($tournament->registration_opens_at !== null && $tournament->registration_opens_at->isFuture()) {
+                throw new RuntimeException('The scheduled registration opening time has not arrived.');
             }
 
             if ($tournament->registration_closes_at !== null && $tournament->registration_closes_at->isPast()) {
@@ -74,6 +84,14 @@ class TournamentManager
 
             if ($tournament->registration_closes_at !== null && $tournament->registration_closes_at->isPast()) {
                 throw new RuntimeException('Tournament registration has closed.');
+            }
+
+            $existing = $tournament->participants()
+                ->where('participant_ref', $participantRef)
+                ->first();
+
+            if ($existing !== null) {
+                return $existing;
             }
 
             $participantCount = $tournament->participants()->where('status', 'registered')->count();
@@ -112,6 +130,10 @@ class TournamentManager
 
             if ($count < $tournament->minimum_participants) {
                 throw new RuntimeException('The minimum participant count has not been reached.');
+            }
+
+            if ($tournament->starts_at !== null && $tournament->starts_at->isFuture()) {
+                throw new RuntimeException('The scheduled tournament start time has not arrived.');
             }
 
             $tournament->forceFill([
