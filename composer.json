@@ -3,12 +3,19 @@
   "name": "gameply/platform",
   "type": "project",
   "description": "Gameply modular gaming platform with 100 custom games and standalone commercial add-ons.",
-  "keywords": ["laravel", "gaming", "modular", "game-modules", "addons"],
+  "keywords": [
+    "laravel",
+    "gaming",
+    "modular",
+    "game-modules",
+    "addons"
+  ],
   "license": "proprietary",
   "require": {
     "php": "^8.3",
     "laravel/framework": "^13.0",
-    "laravel/tinker": "^3.0"
+    "laravel/tinker": "^3.0",
+    "gameply/tournament-management": "@dev"
   },
   "require-dev": {
     "fakerphp/faker": "^1.24",
@@ -70,5 +77,14 @@
     }
   },
   "minimum-stability": "stable",
-  "prefer-stable": true
+  "prefer-stable": true,
+  "repositories": [
+    {
+      "type": "path",
+      "url": "packages/gameply/*",
+      "options": {
+        "symlink": false
+      }
+    }
+  ]
 }
