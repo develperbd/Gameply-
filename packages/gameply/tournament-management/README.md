@@ -31,6 +31,20 @@ Call `generateSingleEliminationBracket($tournamentId)` after the tournament star
 
 The host application remains responsible for authorizing tournament managers before invoking management operations.
 
+## HTTP endpoints and authorization
+
+The package registers its routes under `/tournament-management`. Management routes use the configured `management_middleware`; participant registration uses `registration_middleware`. Defaults require the `web` and `auth` middleware.
+
+The host application must define these Laravel Gate abilities before enabling the routes:
+
+- `manage-tournaments` — authorize tournament creation and lifecycle/bracket management. For existing tournaments, the tournament model is passed to the Gate.
+- `register-for-tournament` — authorize the authenticated player to register for the supplied tournament.
+- `record-tournament-results` — authorize the operator to record a result for the supplied match.
+
+The registration endpoint derives the participant reference and display name from the authenticated user; it does not trust a client-supplied user ID. The package deliberately does not assume a particular role or permission library. Define the three abilities using the host application's own authorization model, and keep the routes behind authentication and CSRF middleware.
+
+Route names are prefixed with `tournament-management.`, including `tournament-management.tournaments.store`, `tournament-management.tournaments.registrations.store`, and `tournament-management.matches.result`.
+
 ## Security integration
 
 The package intentionally does not expose unauthenticated management routes. The host application must enforce authentication, authorization, participant identity ownership, and CSRF protection in its own controllers/routes. Do not accept a participant reference from an untrusted client without resolving it from the authenticated principal.
