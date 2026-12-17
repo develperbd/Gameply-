@@ -21,6 +21,7 @@ A modular Laravel platform for 100 original games and independently distributabl
 - [100-game master list](docs/GAME-MASTER-LIST.md)
 - [Development workflow](docs/WORKFLOW.md)
 - [Commercial add-on standard](docs/ADDON-STANDARD.md)
+- [Commercial add-on catalog](docs/COMMERCIAL-ADDON-CATALOG.md)
 - [Quality and security gates](docs/QUALITY-GATES.md)
 
 ## Delivery status
