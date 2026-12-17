@@ -4,6 +4,8 @@ namespace Gameply\TournamentManagement\Services;
 
 use Gameply\TournamentManagement\Models\Tournament;
 use Gameply\TournamentManagement\Models\TournamentParticipant;
+use Gameply\TournamentManagement\Models\TournamentMatch;
+use Gameply\TournamentManagement\Models\TournamentRound;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -154,6 +156,10 @@ class TournamentManager
                 throw new RuntimeException('Only an in-progress tournament can be completed.');
             }
 
+            if ($tournament->matches()->where('status', 'pending')->exists()) {
+                throw new RuntimeException('All tournament matches must be resolved before completion.');
+            }
+
             $tournament->forceFill([
                 'status' => 'completed',
                 'completed_at' => now(),
@@ -282,10 +288,6 @@ class TournamentManager
             $previousRound = $rounds[$index - 1];
             $nextRound = $rounds[$index];
 
-            if ($previousRound->matches()->whereNotIn('status', ['completed', 'bye'])->exists()) {
-                break;
-            }
-
             $feeders = $previousRound->matches()->orderBy('match_number')->get();
 
             foreach ($nextRound->matches()->orderBy('match_number')->get() as $nextMatch) {
@@ -298,13 +300,17 @@ class TournamentManager
                 $one = $left?->winner_participant_id;
                 $two = $right?->winner_participant_id;
                 $occupied = (int) ($one !== null) + (int) ($two !== null);
+                $feedersResolved = in_array($left?->status, ['completed', 'bye'], true)
+                    && in_array($right?->status, ['completed', 'bye'], true);
+                $isBye = $feedersResolved && $occupied === 1;
+                $isEmpty = $feedersResolved && $occupied === 0;
 
                 $nextMatch->forceFill([
                     'participant_one_id' => $one,
                     'participant_two_id' => $two,
-                    'winner_participant_id' => $occupied === 1 ? ($one ?? $two) : null,
-                    'status' => $occupied === 0 ? 'bye' : ($occupied === 1 ? 'completed' : 'pending'),
-                    'completed_at' => $occupied === 1 ? now() : null,
+                    'winner_participant_id' => $isBye ? ($one ?? $two) : null,
+                    'status' => $isEmpty ? 'bye' : ($isBye ? 'completed' : 'pending'),
+                    'completed_at' => $isBye ? now() : null,
                 ])->save();
             }
         }
