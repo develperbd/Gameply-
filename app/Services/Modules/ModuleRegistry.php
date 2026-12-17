@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Services\Modules;
+
+use App\Models\PlatformModule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+
+class ModuleRegistry
+{
+    /**
+     * Register trusted module metadata. This does not execute module code.
+     *
+     * @throws ValidationException
+     */
+    public function register(array $manifest): PlatformModule
+    {
+        $validated = Validator::make($manifest, [
+            'id' => ['required', 'string', 'max:120', 'regex:/^[a-z0-9]+(?:[._-][a-z0-9]+)*$/'],
+            'name' => ['required', 'string', 'max:160'],
+            'version' => ['required', 'string', 'max:40', 'regex:/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/'],
+            'type' => ['required', 'in:game,addon,core-extension'],
+            'provider' => ['nullable', 'string', 'max:255'],
+            'manifest' => ['nullable', 'array'],
+        ])->validate();
+
+        return PlatformModule::query()->updateOrCreate(
+            ['module_id' => $validated['id']],
+            [
+                'name' => $validated['name'],
+                'version' => $validated['version'],
+                'module_type' => $validated['type'],
+                'provider_class' => $validated['provider'] ?? null,
+                'manifest' => $validated['manifest'] ?? [],
+            ],
+        );
+    }
+
+    public function install(string $moduleId): PlatformModule
+    {
+        return DB::transaction(function () use ($moduleId): PlatformModule {
+            $module = $this->lockedModule($moduleId);
+
+            if (! in_array($module->status, ['discovered', 'disabled'], true)) {
+                throw new RuntimeException('Only discovered or disabled modules can be installed.');
+            }
+
+            $module->forceFill([
+                'status' => 'installed',
+                'installed_at' => now(),
+                'enabled_at' => null,
+            ])->save();
+
+            return $module->refresh();
+        });
+    }
+
+    public function enable(string $moduleId): PlatformModule
+    {
+        return DB::transaction(function () use ($moduleId): PlatformModule {
+            $module = $this->lockedModule($moduleId);
+
+            if (! in_array($module->status, ['installed', 'disabled'], true) || $module->installed_at === null) {
+                throw new RuntimeException('Only installed modules can be enabled.');
+            }
+
+            $module->forceFill([
+                'status' => 'enabled',
+                'enabled_at' => now(),
+            ])->save();
+
+            return $module->refresh();
+        });
+    }
+
+    public function disable(string $moduleId): PlatformModule
+    {
+        return DB::transaction(function () use ($moduleId): PlatformModule {
+            $module = $this->lockedModule($moduleId);
+
+            if ($module->status !== 'enabled') {
+                throw new RuntimeException('Only enabled modules can be disabled.');
+            }
+
+            $module->forceFill([
+                'status' => 'disabled',
+                'enabled_at' => null,
+            ])->save();
+
+            return $module->refresh();
+        });
+    }
+
+    private function lockedModule(string $moduleId): PlatformModule
+    {
+        return PlatformModule::query()
+            ->where('module_id', $moduleId)
+            ->lockForUpdate()
+            ->firstOrFail();
+    }
+}
