@@ -18,6 +18,7 @@ A modular Laravel platform for 100 original games and independently distributabl
 
 - [Requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Module manifest and validation](docs/MODULE-MANIFEST.md)
 - [100-game master list](docs/GAME-MASTER-LIST.md)
 - [Development workflow](docs/WORKFLOW.md)
 - [Commercial add-on standard](docs/ADDON-STANDARD.md)
@@ -26,4 +27,4 @@ A modular Laravel platform for 100 original games and independently distributabl
 
 ## Delivery status
 
-This repository is in the requirements and architecture foundation phase. The game catalog is a planned scope, not a claim that the games have already been implemented. A game is production-ready only after its implementation, security review, automated tests, manual gameplay verification, documentation, and release checks pass.
+Core foundations are under active development: user identity, role/permission checks, audit logging, module metadata registration and validation, plus a standalone Tournament Management add-on with brackets, scoring, and protected HTTP endpoints. The 100-game catalog is a planned scope, not a claim that the games have already been implemented. The Tournament add-on is not yet marketplace-ready. A game or add-on is production-ready only after standalone installation, security review, automated and integration tests, manual workflow verification, documentation, and release checks pass.
