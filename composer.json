@@ -12,7 +12,8 @@
     "gameply/tournament-management": "@dev",
     "gameply/royal-roulette": "@dev",
     "gameply/classic-blackjack": "@dev",
-    "gameply/baccarat-royale": "@dev"
+    "gameply/baccarat-royale": "@dev",
+    "gameply/video-poker": "@dev"
   },
   "require-dev": {
     "fakerphp/faker": "^1.24",
