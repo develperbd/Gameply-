@@ -54,6 +54,7 @@ final class RummyArenaRoutesTest extends TestCase
             ->assertJsonCount(13, 'data.player_hand')
             ->assertJsonPath('data.opponent_hand', null)
             ->assertJsonPath('data.revealed_deck', null)
+            ->assertJsonPath('data.revealed_stock', null)
             ->assertJsonPath('data.nonce', null);
 
         $this->assertSame(80, $response->json('data.stock_count'));
@@ -313,6 +314,7 @@ final class RummyArenaRoutesTest extends TestCase
             ->assertJsonCount(13, 'data.player_hand')
             ->assertJsonCount(13, 'data.opponent_hand')
             ->assertJsonCount(108, 'data.revealed_deck')
+            ->assertJsonCount(79, 'data.revealed_stock')
             ->assertJsonCount(2, 'data.move_history');
 
         $this->assertSame(64, strlen($resolved->json('data.nonce')));
