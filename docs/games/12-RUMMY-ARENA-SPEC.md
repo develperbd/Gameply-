@@ -93,9 +93,9 @@ Only legal transitions:
 
 - One server-controlled bot only; no external AI/API.
 - Bot receives a private 13-card hand and never exposes it before resolution.
-- For each legal draw source, bot simulates taking the candidate card and evaluates the best disjoint grouping after one discard. It chooses the source producing the higher hand-potential score; equal scores use the round-scoped server seed.
-- Grouping score is calculated by a maximum disjoint partition: 100 points per grouped card, plus 30 per pure sequence, 15 per impure sequence, and 10 per set, minus the sum of rank values of ungrouped cards. A group cannot reuse a physical card.
-- Bot discards the card whose removal yields the highest remaining hand-potential score. Equal discard scores use the deterministic round-scoped server seed.
+- For each legal draw source, bot evaluates the maximum disjoint grouping score of its 14-card candidate hand. It chooses the source producing the higher hand-potential score; equal scores use the round-scoped server seed.
+- Grouping score is calculated by a maximum disjoint partition: 100 points per grouped card, plus 30 per pure sequence, 15 per impure sequence, and 10 per set, minus the sum of capped rank values of ungrouped cards. A group cannot reuse a physical card.
+- Bot discards the card whose removal yields the highest remaining 13-card hand-potential score. If it drew from the open discard pile, that just-drawn card is excluded from discard candidates. Equal discard scores use the deterministic round-scoped server seed.
 - The same grouping validator and candidate-group rules are used for player declaration and bot declaration.
 - Bot must never inspect or use the player's hidden/private state beyond public discard and turn information.
 - Bot declares only when its own hand passes the same exact declaration validator used for the player.
