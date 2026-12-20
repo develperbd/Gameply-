@@ -117,6 +117,9 @@
         }else{
             document.getElementById('playerTotal').textContent='Total: —';
             document.getElementById('bankerTotal').textContent='Total: —';
+            document.getElementById('score').textContent='0 points';
+            document.getElementById('integrity').textContent='The server shuffles and deals. The complete shoe is revealed only after settlement.';
+            document.getElementById('integrity').className='notice';
             status.textContent='Choose your prediction before cards are dealt.';
         }
     }
