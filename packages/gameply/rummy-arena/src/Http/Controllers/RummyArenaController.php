@@ -118,6 +118,7 @@ final class RummyArenaController
             'score_awarded' => (int) $round->score_awarded,
             'resolved_at' => $round->resolved_at,
             'revealed_deck' => $resolved ? $round->deck : null,
+            'revealed_stock' => $resolved ? $round->stock : null,
             'nonce' => $resolved ? $round->nonce : null,
             'bot_seed' => $resolved ? $round->bot_seed : null,
         ];
