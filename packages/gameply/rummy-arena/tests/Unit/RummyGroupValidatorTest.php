@@ -95,6 +95,30 @@ final class RummyGroupValidatorTest extends TestCase
         );
     }
 
+    public function test_ace_king_two_wraparound_is_not_a_sequence(): void
+    {
+        $cards = [
+            $this->card('a-clubs', 'A', 'clubs'),
+            $this->card('k-clubs', 'K', 'clubs'),
+            $this->card('2-clubs', '2', 'clubs'),
+            $this->card('5c', '5', 'clubs'),
+            $this->card('5d', '5', 'diamonds'),
+            $this->card('5h', '5', 'hearts'),
+            $this->card('8c', '8', 'clubs'),
+            $this->card('8d', '8', 'diamonds'),
+            $this->card('8h', '8', 'hearts'),
+            $this->card('10c', '10', 'clubs'),
+            $this->card('10d', '10', 'diamonds'),
+            $this->card('10h', '10', 'hearts'),
+            $this->card('js', 'J', 'spades'),
+        ];
+
+        $result = RummyGroupValidator::analyze($cards, 'Q');
+
+        $this->assertFalse($result['valid']);
+        $this->assertSame(0, $result['sequences']);
+    }
+
     public function test_valid_declaration_requires_two_sequences_and_at_least_one_pure_sequence(): void
     {
         $cards = [
