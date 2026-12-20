@@ -27,7 +27,8 @@ final class RoyalRouletteRoutesTest extends TestCase
         $this->actingAs($user)
             ->get('/royal-roulette')
             ->assertOk()
-            ->assertSee('ROYAL ROULETTE');
+            ->assertSee('ROYAL ROULETTE')
+            ->assertSee('How to play');
     }
 
     public function test_only_a_user_with_the_management_ability_can_open_a_round(): void
@@ -110,6 +111,9 @@ final class RoyalRouletteRoutesTest extends TestCase
                             ['type', 'value', 'correct'],
                         ],
                     ],
+                ],
+                'recent_results' => [
+                    ['uuid', 'result', 'resolved_at'],
                 ],
             ]);
 
