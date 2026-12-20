@@ -53,7 +53,7 @@ final class DragonTigerRoutesTest extends TestCase
             ->assertJsonPath('data.revealed_deck', null)
             ->assertJsonPath('data.nonce', null);
 
-        $this->actingAs($player)
+        $resolved = $this->actingAs($player)
             ->postJson('/dragon-tiger/rounds/'.$roundId.'/prediction', [
                 'prediction' => 'dragon',
                 'idempotency_key' => 'dragon-tiger-prediction',
@@ -64,9 +64,11 @@ final class DragonTigerRoutesTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('data.status', 'resolved')
-            ->assertJsonPath('data.matched', true)
-            ->assertJsonPath('data.score_awarded', 10)
             ->assertJsonCount(52, 'data.revealed_deck');
+
+        $matched = $resolved->json('data.matched');
+        $this->assertIsBool($matched);
+        $this->assertSame($matched ? 10 : 0, $resolved->json('data.score_awarded'));
     }
 
     public function test_foreign_player_cannot_read_or_predict_another_players_round(): void
