@@ -91,6 +91,30 @@ final class RummyGroupValidatorTest extends TestCase
         $this->assertGreaterThanOrEqual(1, $result['pure_sequences']);
     }
 
+    public function test_wild_rank_cards_cannot_count_as_pure_sequence_cards(): void
+    {
+        $cards = [
+            $this->card('qh', 'Q', 'hearts'),
+            $this->card('kh', 'K', 'hearts'),
+            $this->card('ah', 'A', 'hearts'),
+            $this->card('qs', 'Q', 'spades'),
+            $this->card('2s', '2', 'spades'),
+            $this->card('3s', '3', 'spades'),
+            $this->card('5c', '5', 'clubs'),
+            $this->card('5d', '5', 'diamonds'),
+            $this->card('5h', '5', 'hearts'),
+            $this->card('8c', '8', 'clubs'),
+            $this->card('8d', '8', 'diamonds'),
+            $this->card('8h', '8', 'hearts'),
+            $this->card('10s', '10', 'spades'),
+        ];
+
+        $result = RummyGroupValidator::analyze($cards, 'Q');
+
+        $this->assertFalse($result['valid']);
+        $this->assertSame(0, $result['pure_sequences']);
+    }
+
     public function test_sets_without_two_sequences_cannot_be_declared(): void
     {
         $cards = [];
