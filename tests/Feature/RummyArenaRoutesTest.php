@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\User;
+use Gameply\RummyArena\Domain\RummyDeck;
+use Gameply\RummyArena\Models\RummyArenaRound;
 use Gameply\RummyArena\Services\RummyRoundService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -168,6 +170,76 @@ final class RummyArenaRoutesTest extends TestCase
             $this->assertNull($resolved->json('data.opponent_hand'));
             $this->assertGreaterThanOrEqual(1, $resolved->json('data.turn_count'));
         }
+    }
+
+    public function test_valid_declaration_resolves_player_win_and_reveals_verification_data(): void
+    {
+        $player = $this->createUser();
+        $roundId = $this->actingAs($player)->postJson('/rummy-arena/rounds')->assertCreated()->json('data.id');
+        $round = RummyArenaRound::query()->findOrFail($roundId);
+        $deck = RummyDeck::shuffled();
+
+        $takeCard = static function (string $rank, string $suit) use (&$deck): array {
+            foreach ($deck as $index => $card) {
+                if ($card['kind'] === 'card' && $card['rank'] === $rank && $card['suit'] === $suit) {
+                    array_splice($deck, $index, 1);
+                    return $card;
+                }
+            }
+
+            throw new \RuntimeException('Required test card is missing.');
+        };
+        $takeJoker = static function () use (&$deck): array {
+            foreach ($deck as $index => $card) {
+                if ($card['kind'] === 'joker') {
+                    array_splice($deck, $index, 1);
+                    return $card;
+                }
+            }
+
+            throw new \RuntimeException('Required test joker is missing.');
+        };
+
+        $hand = [
+            $takeCard('3', 'clubs'),
+            $takeCard('4', 'clubs'),
+            $takeCard('5', 'clubs'),
+            $takeCard('6', 'hearts'),
+            $takeCard('7', 'hearts'),
+            $takeJoker(),
+            $takeCard('9', 'clubs'),
+            $takeCard('9', 'diamonds'),
+            $takeCard('9', 'hearts'),
+            $takeCard('J', 'clubs'),
+            $takeCard('J', 'diamonds'),
+            $takeCard('J', 'hearts'),
+            $takeCard('J', 'spades'),
+        ];
+        $extra = $deck[0];
+        $hand[] = $extra;
+
+        $round->forceFill([
+            'player_hand' => $hand,
+            'status' => 'player_discard',
+            'draw_source' => 'stock',
+            'drawn_card_id' => $extra['id'],
+            'state_version' => 2,
+        ])->save();
+
+        $resolved = $this->actingAs($player)->postJson('/rummy-arena/rounds/'.$roundId.'/discard', [
+            'card_id' => $extra['id'],
+            'declare' => true,
+            'idempotency_key' => 'valid-rummy-declaration',
+            'state_version' => 2,
+        ])->assertOk()
+            ->assertJsonPath('data.status', 'resolved')
+            ->assertJsonPath('data.winner', 'player')
+            ->assertJsonPath('data.score_awarded', 100)
+            ->assertJsonCount(13, 'data.player_hand')
+            ->assertJsonCount(13, 'data.opponent_hand')
+            ->assertJsonCount(108, 'data.revealed_deck');
+
+        $this->assertSame(64, strlen($resolved->json('data.nonce')));
     }
 
     public function test_hands_deck_stock_nonce_and_bot_seed_are_encrypted_at_rest(): void
