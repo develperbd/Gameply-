@@ -18,6 +18,7 @@
             <directory>packages/gameply/royal-roulette/tests</directory>
             <directory>packages/gameply/classic-blackjack/tests</directory>
             <directory>packages/gameply/baccarat-royale/tests</directory>
+            <directory>packages/gameply/video-poker/tests</directory>
         </testsuite>
     </testsuites>
     <source>
