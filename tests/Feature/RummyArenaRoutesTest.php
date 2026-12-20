@@ -177,22 +177,23 @@ final class RummyArenaRoutesTest extends TestCase
         $player = $this->createUser();
         $roundId = $this->actingAs($player)->postJson('/rummy-arena/rounds')->assertCreated()->json('data.id');
         $round = RummyArenaRound::query()->findOrFail($roundId);
-        $deck = RummyDeck::shuffled();
+        $fullDeck = RummyDeck::shuffled();
+        $available = $fullDeck;
 
-        $takeCard = static function (string $rank, string $suit) use (&$deck): array {
-            foreach ($deck as $index => $card) {
+        $takeCard = static function (string $rank, string $suit) use (&$available): array {
+            foreach ($available as $index => $card) {
                 if ($card['kind'] === 'card' && $card['rank'] === $rank && $card['suit'] === $suit) {
-                    array_splice($deck, $index, 1);
+                    array_splice($available, $index, 1);
                     return $card;
                 }
             }
 
             throw new \RuntimeException('Required test card is missing.');
         };
-        $takeJoker = static function () use (&$deck): array {
-            foreach ($deck as $index => $card) {
+        $takeJoker = static function () use (&$available): array {
+            foreach ($available as $index => $card) {
                 if ($card['kind'] === 'joker') {
-                    array_splice($deck, $index, 1);
+                    array_splice($available, $index, 1);
                     return $card;
                 }
             }
@@ -200,6 +201,8 @@ final class RummyArenaRoutesTest extends TestCase
             throw new \RuntimeException('Required test joker is missing.');
         };
 
+        $wildIndicator = $takeCard('Q', 'spades');
+        $initialDiscard = array_shift($available);
         $hand = [
             $takeCard('3', 'clubs'),
             $takeCard('4', 'clubs'),
@@ -215,11 +218,20 @@ final class RummyArenaRoutesTest extends TestCase
             $takeCard('J', 'hearts'),
             $takeCard('J', 'spades'),
         ];
-        $extra = $deck[0];
+        $extra = array_shift($available);
         $hand[] = $extra;
+        $opponentHand = array_splice($available, 0, 13);
 
         $round->forceFill([
             'player_hand' => $hand,
+            'opponent_hand' => $opponentHand,
+            'deck' => $fullDeck,
+            'stock' => array_values($available),
+            'discard_pile' => [$initialDiscard],
+            'wild_indicator' => $wildIndicator,
+            'wild_rank' => 'Q',
+            'initial_discard_id' => $initialDiscard['id'],
+            'commitment' => RummyDeck::commitment($round->uuid, $round->nonce, $fullDeck, $wildIndicator, $initialDiscard),
             'status' => 'player_discard',
             'draw_source' => 'stock',
             'drawn_card_id' => $extra['id'],
