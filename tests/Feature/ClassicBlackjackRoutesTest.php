@@ -31,6 +31,17 @@ final class ClassicBlackjackRoutesTest extends TestCase
             ->assertSee('Double challenge');
     }
 
+
+    public function test_disabled_module_exposes_no_game_routes(): void
+    {
+        config()->set('classic-blackjack.enabled', false);
+        $player = $this->createUser();
+
+        $this->actingAs($player)
+            ->get('/classic-blackjack')
+            ->assertNotFound();
+    }
+
     public function test_hand_response_hides_dealer_hole_card_and_deck_until_settlement(): void
     {
         $player = $this->createUser();
