@@ -105,6 +105,7 @@ final class RummyArenaController
             'player_hand' => $round->player_hand,
             'opponent_hand' => $resolved ? $round->opponent_hand : null,
             'wild_indicator' => $round->wild_indicator,
+            'initial_discard_id' => $round->initial_discard_id,
             'wild_rank' => $round->wild_rank,
             'discard_pile' => $round->discard_pile,
             'stock_count' => count($round->stock),
