@@ -201,8 +201,8 @@ final class RummyGroupValidator
             $runs[] = range($start, $start + $length - 1);
         }
 
-        if ($length === 3) {
-            $runs[] = [14, 2, 3];
+        if ($length >= 3 && $length <= 13) {
+            $runs[] = [14, ...range(2, $length)];
         }
 
         return $runs;
