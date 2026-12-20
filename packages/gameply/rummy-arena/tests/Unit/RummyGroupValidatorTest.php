@@ -169,7 +169,7 @@ final class RummyGroupValidatorTest extends TestCase
         $this->assertGreaterThan(0, $first);
     }
 
-    public function test_wrong_hand_size_duplicate_physical_card_and_invalid_wild_rank_are_rejected(): void
+    public function test_wrong_hand_size_is_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
         RummyGroupValidator::analyze([
@@ -177,6 +177,18 @@ final class RummyGroupValidatorTest extends TestCase
             $this->card('same', 'A', 'spades'),
             $this->card('other', 'K', 'hearts'),
         ], 'Q');
+    }
+
+    public function test_duplicate_physical_card_is_rejected(): void
+    {
+        $cards = [];
+        for ($index = 1; $index <= 12; $index++) {
+            $cards[] = $this->card('physical-'.$index, '2', 'clubs');
+        }
+        $cards[] = $cards[0];
+
+        $this->expectException(InvalidArgumentException::class);
+        RummyGroupValidator::analyze($cards, 'Q');
     }
 
     private function card(string $id, string $rank, string $suit): array
