@@ -131,3 +131,34 @@ jobs:
           php artisan route:list --path=royal-roulette
           php artisan schedule:list | grep -q 'royal-roulette:resolve-expired'
           php artisan royal-roulette:resolve-expired
+
+  classic-blackjack-standalone:
+    name: Classic Blackjack standalone Laravel host
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, tokenizer, xml, ctype, curl
+          coverage: none
+
+      - name: Create clean Laravel 13 host
+        run: composer create-project laravel/laravel:^13.0 "${RUNNER_TEMP}/classic-blackjack-host" --no-interaction --prefer-dist
+
+      - name: Install Classic Blackjack without Gameply Core
+        working-directory: ${{ runner.temp }}/classic-blackjack-host
+        run: |
+          composer config repositories.gameply '{"type":"path","url":"${{ github.workspace }}/packages/gameply/classic-blackjack","options":{"symlink":false}}'
+          composer require gameply/classic-blackjack:@dev --no-interaction --prefer-dist
+
+      - name: Verify standalone migrations and routes
+        working-directory: ${{ runner.temp }}/classic-blackjack-host
+        run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
+          php artisan migrate --force
+          php artisan route:list --path=classic-blackjack
