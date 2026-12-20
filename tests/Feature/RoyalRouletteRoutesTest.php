@@ -45,7 +45,7 @@ final class RoyalRouletteRoutesTest extends TestCase
         $manager = $this->createUser('roulette-manager');
         $player = $this->createUser('roulette-player');
 
-        $created = $this->actingAs($manager)
+        $this->actingAs($manager)
             ->postJson('/royal-roulette/rounds')
             ->assertCreated()
             ->assertJsonPath('data.status', 'open');
