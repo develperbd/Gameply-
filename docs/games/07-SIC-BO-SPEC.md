@@ -2,7 +2,7 @@
 
 **Module ID:** `gameply.sic-bo`  
 **Catalog slot:** 07 — Dice and probability games  
-**Status:** Specification ready for implementation; no gameplay implementation is claimed.  
+**Status:** Initial standalone implementation is in progress on the Game 07 feature branch; not yet accepted or production-ready.  
 **Product mode:** Free probability-learning and prediction practice only. No deposits, wagers, stakes, cash prizes, cash-out, transferable balances, or redeemable points.
 
 ## 1. Product objective
