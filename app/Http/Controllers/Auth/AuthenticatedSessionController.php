@@ -27,11 +27,11 @@ final class AuthenticatedSessionController
         $login = mb_strtolower(trim($validated['login']));
         $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
 
-        if (! Auth::attempt([
+        if (Auth::attempt([
             $field => $login,
             'password' => $validated['password'],
             'status' => 'active',
-        ], (bool) ($validated['remember'] ?? false))) {
+        ], (bool) ($validated['remember'] ?? false)) === false) {
             return back()
                 ->withErrors(['login' => 'The provided credentials are invalid.'])
                 ->onlyInput('login');
