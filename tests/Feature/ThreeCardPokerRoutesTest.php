@@ -61,6 +61,27 @@ final class ThreeCardPokerRoutesTest extends TestCase
             ->assertJsonCount(52, 'data.revealed_deck');
     }
 
+    public function test_foreign_player_cannot_read_or_resolve_another_players_round(): void
+    {
+        $owner = $this->createUser();
+        $other = User::query()->create([
+            'username' => 'three-card-other',
+            'name' => 'Other Player',
+            'email' => 'three-card-other@example.test',
+            'password' => 'StrongPassword123',
+            'status' => 'active',
+        ]);
+
+        $roundId = $this->actingAs($owner)->postJson('/three-card-poker/rounds')->assertCreated()->json('data.id');
+
+        $this->actingAs($other)->getJson('/three-card-poker/rounds/'.$roundId)->assertNotFound();
+        $this->actingAs($other)->postJson('/three-card-poker/rounds/'.$roundId.'/decision', [
+            'decision' => 'continue',
+            'idempotency_key' => 'foreign-round-decision',
+            'state_version' => 1,
+        ])->assertNotFound();
+    }
+
     private function createUser(): User
     {
         return User::query()->create([
