@@ -123,7 +123,7 @@ final class RummyArenaController
             $data['move_history'] = RummyArenaMove::query()
                 ->where('round_id', $round->getKey())
                 ->orderBy('id')
-                ->get(['actor_id', 'move_type', 'card_id', 'source', 'turn_number', 'metadata']);
+                ->get(['actor_id', 'move_type', 'card_id', 'source', 'metadata']);
         }
 
         return $data;
