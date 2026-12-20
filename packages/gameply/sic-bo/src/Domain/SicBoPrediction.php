@@ -39,6 +39,16 @@ final class SicBoPrediction
 
     public static function matches(array $dice, string $type, ?int $value): bool
     {
+        if (count($dice) !== 3) {
+            throw new InvalidArgumentException('A Sic Bo result must contain exactly three dice.');
+        }
+
+        foreach ($dice as $die) {
+            if (is_int($die) === false || $die < 1 || $die > 6) {
+                throw new InvalidArgumentException('Every die result must be between 1 and 6.');
+            }
+        }
+
         self::validate($type, $value);
         $sum = DiceRoll::sum($dice);
         $triple = DiceRoll::isTriple($dice);
