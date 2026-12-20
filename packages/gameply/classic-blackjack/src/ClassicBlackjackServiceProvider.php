@@ -22,7 +22,7 @@ final class ClassicBlackjackServiceProvider extends ServiceProvider
             ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
         RateLimiter::for('classic-blackjack-action', static fn (Request $request): Limit => Limit::perMinute((int) config('classic-blackjack.max_actions_per_minute', 30))
-            ->by((string) $request->user()->getAuthIdentifier()));
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
         $this->publishes([
             __DIR__.'/../config/classic-blackjack.php' => config_path('classic-blackjack.php'),
