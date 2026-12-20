@@ -47,7 +47,7 @@ jobs:
         run: php artisan test
 
       - name: Check formatting
-        run: vendor/bin/pint --test
+        run: vendor/bin/pint --test --verbose
 
   mysql-integration:
     name: MySQL 8.4 integration
