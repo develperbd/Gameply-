@@ -2,7 +2,7 @@
 
 **Module ID:** `gameply.video-poker`  
 **Catalog slot:** 04 — Card & strategy  
-**Status:** Requirements baseline; implementation has not started.  
+**Status:** Initial implementation is under review in PR #7; not yet accepted or production-ready.  
 **Product mode:** Free entertainment and practice scoring only. No deposits, wagering, cash-out, cash prizes, transferable balances, or redeemable points.
 
 ## 1. Product objective
@@ -68,7 +68,7 @@ Hold selection is locked exactly once. A repeated request with the same idempote
 
 ## 6. Server-side architecture
 
-Suggested package structure:
+Implemented package structure currently includes `PokerDeck`, `PokerHandEvaluator`, `PokerScoreTable`, `VideoPokerRoundService`, authenticated controllers, a module-enabled middleware, Blade UI, migrations, and unit/feature tests. The following remains the target architecture:
 - `src/Domain/PokerCard.php` — canonical card value.
 - `src/Domain/PokerDeck.php` — 52-card deck, shuffle, draw, commitment.
 - `src/Domain/PokerHandEvaluator.php` — complete five-card rank evaluation.
