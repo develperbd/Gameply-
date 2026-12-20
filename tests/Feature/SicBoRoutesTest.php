@@ -56,7 +56,7 @@ final class SicBoRoutesTest extends TestCase
             ->assertJsonPath('data.dice', null)
             ->assertJsonPath('data.nonce', null);
 
-        $this->actingAs($player)
+        $resolved = $this->actingAs($player)
             ->postJson('/sic-bo/rounds/'.$roundId.'/prediction', [
                 'prediction_type' => 'any_triple',
                 'prediction_value' => null,
@@ -68,8 +68,11 @@ final class SicBoRoutesTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('data.status', 'resolved')
-            ->assertJsonCount(3, 'data.dice')
-            ->assertJsonPath('data.nonce', fn ($nonce) => is_string($nonce) && strlen($nonce) === 64);
+            ->assertJsonCount(3, 'data.dice');
+
+        $nonce = $resolved->json('data.nonce');
+        $this->assertIsString($nonce);
+        $this->assertSame(64, strlen($nonce));
     }
 
     private function createUser(): User
