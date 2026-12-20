@@ -39,6 +39,16 @@ final class RoyalRouletteTest extends TestCase
         $this->assertLessThanOrEqual(36, $resolved->result);
     }
 
+
+    public function test_a_second_round_cannot_open_while_another_round_is_active(): void
+    {
+        $service = app(RouletteRoundService::class);
+        $service->createRound(60);
+
+        $this->expectException(ValidationException::class);
+        $service->createRound(60);
+    }
+
     public function test_player_can_submit_exactly_one_idempotent_prediction_per_round(): void
     {
         $service = app(RouletteRoundService::class);
