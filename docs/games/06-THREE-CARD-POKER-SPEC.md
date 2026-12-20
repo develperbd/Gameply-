@@ -2,7 +2,7 @@
 
 **Module ID:** `gameply.three-card-poker`  
 **Catalog slot:** 06 — Casino-style classics  
-**Status:** Specification ready for implementation; no gameplay implementation is claimed.  
+**Status:** Initial standalone implementation is in progress on the Game 06 feature branch; not yet accepted or production-ready.  
 **Product mode:** Free single-player practice and hand-ranking education only. No deposits, wagers, stakes, cash-out, cash prizes, transferable balances, or redeemable points.
 
 ## 1. Product objective
