@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\User;
+use Gameply\RoyalRoulette\Models\RouletteRound;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -49,7 +50,7 @@ final class RoyalRouletteRoutesTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('data.status', 'open');
 
-        $roundId = \Gameply\RoyalRoulette\Models\RouletteRound::query()->latest('id')->value('id');
+        $roundId = RouletteRound::query()->latest('id')->value('id');
 
         $this->actingAs($player)
             ->postJson('/royal-roulette/rounds/'.$roundId.'/predictions', [
