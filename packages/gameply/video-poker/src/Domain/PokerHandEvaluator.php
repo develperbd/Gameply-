@@ -21,7 +21,7 @@ final class PokerHandEvaluator
 
     public static function evaluate(array $cards): array
     {
-        if (5 !== count($cards)) {
+        if (count($cards) !== 5) {
             throw new \InvalidArgumentException('A poker hand must contain exactly five cards.');
         }
 
@@ -33,14 +33,14 @@ final class PokerHandEvaluator
         $uniqueRanks = array_values(array_unique($ranks));
         rsort($uniqueRanks);
 
-        $flush = 1 === count(array_unique(array_column($cards, 'suit')));
+        $flush = count(array_unique(array_column($cards, 'suit'))) === 1;
         $straightHigh = self::straightHigh($uniqueRanks);
-        $straight = null !== $straightHigh;
-        $pairRanks = array_keys(array_filter($counts, static fn (int $count): bool => 2 === $count));
+        $straight = $straightHigh !== null;
+        $pairRanks = array_keys(array_filter($counts, static fn (int $count): bool => $count === 2));
         rsort($pairRanks);
 
         $category = match (true) {
-            $flush && $straight && 14 === $straightHigh && [14, 13, 12, 11, 10] === $uniqueRanks => 'royal_flush',
+            $flush && $straight && $straightHigh === 14 && [14, 13, 12, 11, 10] === $uniqueRanks => 'royal_flush',
             $flush && $straight => 'straight_flush',
             [4, 1] === $frequencies => 'four_of_a_kind',
             [3, 2] === $frequencies => 'full_house',
@@ -48,7 +48,7 @@ final class PokerHandEvaluator
             $straight => 'straight',
             [3, 1, 1] === $frequencies => 'three_of_a_kind',
             [2, 2, 1] === $frequencies => 'two_pair',
-            [2, 1, 1, 1] === $frequencies && 11 <= $pairRanks[0] => 'jacks_or_better',
+            [2, 1, 1, 1] === $frequencies && $pairRanks[0] >= 11 => 'jacks_or_better',
             default => 'high_card',
         };
 
