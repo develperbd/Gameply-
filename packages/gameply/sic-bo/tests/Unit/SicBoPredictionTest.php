@@ -51,6 +51,8 @@ final class SicBoPredictionTest extends TestCase
         $this->assertSame(1, SicBoProbability::countFor('specific_triple', 6));
         $this->assertSame(15, SicBoProbability::countFor('specific_pair', 6));
         $this->assertSame(27, SicBoProbability::countFor('exact_total', 10));
+        $this->assertSame(0, SicBoProbability::countFor('exact_total', 3));
+        $this->assertSame(0, SicBoProbability::countFor('exact_total', 18));
         $this->assertSame(216, array_sum(SicBoProbability::sumDistribution()));
     }
 
