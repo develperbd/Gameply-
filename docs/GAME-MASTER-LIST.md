@@ -7,7 +7,7 @@
 02. Classic Blackjack — player/dealer turns, configurable rules, and hand evaluation. Status: implemented and merged; CI and clean-host install/rollback passed. Manual QA and security review remain before production.
 03. Baccarat Royale — Player/Banker/Tie practice rounds and transparent card resolution. Status: implemented and merged; CI and clean-host install/rollback passed. Manual QA and security review remain before production.
 04. Video Poker — five-card draw, hand ranking, and strategy feedback. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
-05. Caribbean Poker — five-card dealer comparison, qualification rules, decision training, and non-cash practice scoring. Status: specification ready; implementation not started.
+05. Caribbean Poker — five-card dealer comparison, qualification rules, decision training, and non-cash practice scoring. Status: specification merged; standalone Laravel package implementation in progress.
 06. Three Card Poker — three-card ranking and round resolution.
 07. Sic Bo — three-dice combinations and probability learning.
 08. Dragon Tiger — two-card comparison and round history.
