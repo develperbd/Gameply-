@@ -21,6 +21,9 @@ final class AuthenticationTest extends TestCase
         $this->get(route('login'))->assertOk()->assertSee('Sign in to Gameply');
         $this->get(route('register'))->assertOk()->assertSee('Create your account');
         $this->get(route('password.request'))->assertOk()->assertSee('Forgot your password?');
+        $this->get(route('terms'))->assertOk()->assertSee('Terms of use');
+        $this->get(route('privacy'))->assertOk()->assertSee('Privacy notice');
+        $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 
     public function test_registration_creates_a_player_account_without_admin_permissions(): void
