@@ -66,6 +66,35 @@ final class RummyGroupValidatorTest extends TestCase
         $this->assertSame(2, $result['sequences']);
     }
 
+    public function test_ace_low_four_card_sequence_is_valid(): void
+    {
+        $cards = [
+            $this->card('a-clubs', 'A', 'clubs'),
+            $this->card('2-clubs', '2', 'clubs'),
+            $this->card('3-clubs', '3', 'clubs'),
+            $this->card('4-clubs', '4', 'clubs'),
+            $this->card('5-hearts', '5', 'hearts'),
+            $this->card('6-hearts', '6', 'hearts'),
+            $this->card('7-hearts', '7', 'hearts'),
+            $this->card('8-clubs', '8', 'clubs'),
+            $this->card('8-diamonds', '8', 'diamonds'),
+            $this->card('8-hearts', '8', 'hearts'),
+            $this->card('9-clubs', '9', 'clubs'),
+            $this->card('9-diamonds', '9', 'diamonds'),
+            $this->card('9-hearts', '9', 'hearts'),
+        ];
+
+        $result = RummyGroupValidator::analyze($cards, 'Q');
+
+        $this->assertTrue($result['valid']);
+        $this->assertSame(2, $result['sequences']);
+        $this->assertSame(2, $result['pure_sequences']);
+        $this->assertContains(
+            4,
+            array_column($result['groups'], 'card_count'),
+        );
+    }
+
     public function test_valid_declaration_requires_two_sequences_and_at_least_one_pure_sequence(): void
     {
         $cards = [
