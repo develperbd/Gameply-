@@ -76,6 +76,25 @@ final class VideoPokerRoundServiceTest extends TestCase
         $this->assertSame($round->initial_cards, $settled->final_cards);
     }
 
+
+    public function test_holding_no_cards_draws_five_replacements(): void
+    {
+        $deck = $this->deckWith([
+            ['rank' => '2', 'suit' => 'clubs'],
+            ['rank' => '4', 'suit' => 'spades'],
+            ['rank' => '6', 'suit' => 'hearts'],
+            ['rank' => '8', 'suit' => 'diamonds'],
+            ['rank' => '10', 'suit' => 'clubs'],
+        ]);
+        $round = $this->makeRound($deck);
+
+        $settled = app(VideoPokerRoundService::class)->draw($round, 'player-1', [], 'hold-none', 1);
+
+        $this->assertSame(10, $settled->draw_index);
+        $this->assertSame(array_slice($deck, 5, 5), $settled->final_cards);
+        $this->assertSame([], $settled->held_positions);
+    }
+
     public function test_duplicate_hold_positions_are_rejected(): void
     {
         $round = $this->makeRound($this->deckWith([]));
