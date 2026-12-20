@@ -41,10 +41,22 @@ final class DragonTigerDomainTest extends TestCase
         $this->assertSame('tie', DragonTigerResult::winner($dragon, $sameRankDifferentSuits));
     }
 
+    public function test_card_commitment_is_deterministic_for_same_result(): void
+    {
+        $dragon = ['rank' => 'A', 'suit' => 'clubs'];
+        $tiger = ['rank' => 'K', 'suit' => 'spades'];
+        $commitment = CardDeck::commitment('round-uuid', 'nonce-hex', $dragon, $tiger);
+
+        $this->assertSame($commitment, CardDeck::commitment('round-uuid', 'nonce-hex', $dragon, $tiger));
+        $this->assertSame(64, strlen($commitment));
+    }
+
     public function test_prediction_validation_and_fixed_practice_scores(): void
     {
         $this->assertTrue(DragonTigerPrediction::matches('dragon', 'dragon'));
         $this->assertFalse(DragonTigerPrediction::matches('tiger', 'dragon'));
+        $this->expectException(\\InvalidArgumentException::class);
+        DragonTigerPrediction::validate('draw');
         $this->assertSame(10, PracticeScorer::score('dragon', true));
         $this->assertSame(10, PracticeScorer::score('tiger', true));
         $this->assertSame(25, PracticeScorer::score('tie', true));
