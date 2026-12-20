@@ -87,7 +87,7 @@ final class BlackjackController
             'status' => $hand->status,
             'player_cards' => $hand->player_cards,
             'dealer_cards' => $dealerCards,
-            'dealer_hole_hidden' => ! $settled,
+            'dealer_hole_hidden' => $settled === false,
             'player_value' => HandValue::calculate($hand->player_cards),
             'dealer_value' => $settled ? HandValue::calculate($hand->dealer_cards) : null,
             'deck_commitment' => $hand->deck_commitment,
