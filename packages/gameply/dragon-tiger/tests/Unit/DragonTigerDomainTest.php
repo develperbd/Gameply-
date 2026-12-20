@@ -63,7 +63,7 @@ final class DragonTigerDomainTest extends TestCase
 
     public function test_invalid_prediction_is_rejected(): void
     {
-        $this->expectException(\\InvalidArgumentException::class);
+        $this->expectException(\InvalidArgumentException::class);
         DragonTigerPrediction::validate('draw');
     }
 }
