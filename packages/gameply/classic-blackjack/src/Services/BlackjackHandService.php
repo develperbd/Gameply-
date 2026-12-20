@@ -18,6 +18,15 @@ final class BlackjackHandService
     public function createHand(string $playerId): BlackjackHand
     {
         return DB::transaction(function () use ($playerId): BlackjackHand {
+            $handsThisHour = BlackjackHand::query()
+                ->where('player_id', $playerId)
+                ->where('created_at', '>=', now()->subHour())
+                ->count();
+
+            if ($handsThisHour >= (int) config('classic-blackjack.max_hands_per_hour', 30)) {
+                throw ValidationException::withMessages(['hand' => 'You have reached the practice hand limit. Try again later.']);
+            }
+
             $activeHand = BlackjackHand::query()
                 ->where('player_id', $playerId)
                 ->whereIn('status', ['player_turn', 'dealer_turn'])
@@ -96,7 +105,7 @@ final class BlackjackHandService
                 throw ValidationException::withMessages(['state_version' => 'The hand changed. Refresh and try again.']);
             }
 
-            if (! in_array($action, ['hit', 'stand', 'double'], true)) {
+            if (in_array($action, ['hit', 'stand', 'double'], true) === false) {
                 throw ValidationException::withMessages(['action' => 'Choose hit, stand, or double challenge.']);
             }
 
@@ -146,7 +155,7 @@ final class BlackjackHandService
                 || $playerValue['total'] === 21;
 
             if ($mustSettle) {
-                $this->settle($locked, $playerId, ! $playerValue['bust']);
+                $this->settle($locked, $playerId, $playerValue['bust'] === false);
             }
 
             return $locked->refresh();
