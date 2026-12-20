@@ -14,7 +14,7 @@ final class RouletteRoundController
 {
     public function store(RouletteRoundService $service): JsonResponse
     {
-        Gate::authorize('manage-royal-roulette-rounds');
+        Gate::authorize('royal-roulette.manage');
         $round = $service->createRound((int) config('royal-roulette.round_duration_seconds', 60));
         return response()->json(['data' => [
             'uuid' => $round->uuid, 'status' => $round->status,
@@ -54,7 +54,7 @@ final class RouletteRoundController
 
     public function resolve(RouletteRound $round, RouletteRoundService $service): JsonResponse
     {
-        Gate::authorize('manage-royal-roulette-rounds');
+        Gate::authorize('royal-roulette.manage');
         $resolved = $service->resolve($round);
         return response()->json(['data' => [
             'uuid' => $resolved->uuid, 'status' => $resolved->status,
