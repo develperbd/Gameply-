@@ -76,6 +76,17 @@ final class RummyGroupValidatorTest extends TestCase
         $this->assertSame(0, $result['pure_sequences']);
     }
 
+    public function test_invalid_wild_rank_is_rejected(): void
+    {
+        $cards = array_map(
+            fn (int $index): array => $this->card('card-'.$index, '2', ['clubs', 'diamonds', 'hearts'][$index % 3]),
+            range(1, 13),
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        RummyGroupValidator::analyze($cards, 'JOKER');
+    }
+
     public function test_fourteen_card_bot_hand_gets_a_deterministic_potential_score(): void
     {
         $cards = [
