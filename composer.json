@@ -22,7 +22,8 @@
     "gameply/video-poker": "@dev",
     "gameply/caribbean-poker": "@dev",
     "gameply/three-card-poker": "@dev",
-    "gameply/sic-bo": "@dev"
+    "gameply/sic-bo": "@dev",
+    "gameply/dragon-tiger": "@dev"
   },
   "require-dev": {
     "fakerphp/faker": "^1.24",
