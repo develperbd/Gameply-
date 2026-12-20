@@ -10,7 +10,8 @@
     "laravel/framework": "^13.0",
     "laravel/tinker": "^3.0",
     "gameply/tournament-management": "@dev",
-    "gameply/royal-roulette": "@dev"
+    "gameply/royal-roulette": "@dev",
+    "gameply/classic-blackjack": "@dev"
   },
   "require-dev": {
     "fakerphp/faker": "^1.24",
