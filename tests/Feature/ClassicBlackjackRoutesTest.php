@@ -31,7 +31,6 @@ final class ClassicBlackjackRoutesTest extends TestCase
             ->assertSee('Double challenge');
     }
 
-
     public function test_disabled_module_exposes_no_game_routes(): void
     {
         config()->set('classic-blackjack.enabled', false);
