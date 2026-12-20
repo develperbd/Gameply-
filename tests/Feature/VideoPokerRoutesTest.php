@@ -121,7 +121,6 @@ final class VideoPokerRoutesTest extends TestCase
         ]);
     }
 
-
     public function test_player_can_discard_all_cards(): void
     {
         $player = $this->createUser();
