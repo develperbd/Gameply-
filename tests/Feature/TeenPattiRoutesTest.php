@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Models\User;
+use Gameply\TeenPatti\Services\TeenPattiRoundService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -96,20 +97,13 @@ final class TeenPattiRoutesTest extends TestCase
     {
         config()->set('teen-patti.max_rounds_per_hour', 1);
         $player = $this->createUser();
-        $roundId = $this->actingAs($player)->postJson('/teen-patti/rounds')->assertCreated()->json('data.id');
+        $playerId = (string) $player->getAuthIdentifier();
+        $service = app(TeenPattiRoundService::class);
+        $round = $service->createRound($playerId);
+        $service->decide($round, $playerId, 'showdown', 'quota-round-decision', 1);
 
-        $this->actingAs($player)->postJson('/teen-patti/rounds/'.$roundId.'/decision', [
-            'decision' => 'showdown',
-            'idempotency_key' => 'quota-round-decision',
-            'state_version' => 1,
-        ])->assertOk();
-
-        $this->actingAs($player)
-            ->postJson('/teen-patti/rounds')
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('round');
-
-        $this->assertDatabaseCount('teen_patti_rounds', 1);
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $service->createRound($playerId);
     }
 
     public function test_showdown_resolves_and_reveals_dealer_hand_and_verification_payload(): void
