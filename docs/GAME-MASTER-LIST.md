@@ -1,10 +1,10 @@
 # Gameply — 100 Custom Game Master List
 
-**Target:** 100 original games across 10 categories. Categories are catalog groupings, not add-ons. Every title below is a planned custom implementation, not a claim of completed functionality. Names may be refined during game-specific requirements, but the 100-slot scope is controlled through reviewed changes.
+**Target:** 100 original games across 10 categories. Categories are catalog groupings, not add-ons. Every title below is part of the controlled 100-game scope; status annotations identify actual progress and must not be read as completion claims. Names may be refined during game-specific requirements, but the 100-slot scope is controlled through reviewed changes.
 
 ## Category 1 — Casino-style classics (01–10)
-01. Royal Roulette — custom wheel, betting-free practice selections, probability display, and result history. Status: initial backend/UI implementation underway; not production-ready.
-02. Classic Blackjack — player/dealer turns, configurable rules, and hand evaluation.
+01. Royal Roulette — custom wheel, betting-free practice selections, probability display, and result history. Status: implemented and merged; CI and standalone install/rollback passed. Manual QA and security review remain before production.
+02. Classic Blackjack — player/dealer turns, configurable rules, and hand evaluation. Status: specification approved; module implementation in progress.
 03. Baccarat Royale — Player/Banker/Tie practice rounds and transparent card resolution.
 04. Video Poker — five-card draw, hand ranking, and strategy feedback.
 05. Caribbean Poker — custom table flow and hand evaluation in non-cash mode.

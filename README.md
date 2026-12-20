@@ -24,7 +24,9 @@ A modular Laravel platform for 100 original games and independently distributabl
 - [Commercial add-on standard](docs/ADDON-STANDARD.md)
 - [Commercial add-on catalog](docs/COMMERCIAL-ADDON-CATALOG.md)
 - [Quality and security gates](docs/QUALITY-GATES.md)
+- [Core authentication](docs/AUTHENTICATION.md)
+- [Classic Blackjack specification](docs/games/02-CLASSIC-BLACKJACK-SPEC.md)
 
 ## Delivery status
 
-Core foundations are under active development: user identity, role/permission checks, audit logging, module metadata registration and validation, plus a standalone Tournament Management add-on. Game 01 (Royal Roulette) now has an initial standalone package with backend round handling, prediction validation, encrypted seed storage, a custom responsive player interface, and initial regression tests; it is not yet production-ready. The 100-game catalog is a planned scope, not a claim that the games have already been implemented. The Tournament add-on is not yet marketplace-ready. A game or add-on is production-ready only after standalone installation, security review, automated and integration tests, manual workflow verification, documentation, and release checks pass.
+Core authentication, role/permission checks, audit logging, module metadata registration and validation are integrated. Game 01 (Royal Roulette) is implemented and merged as a standalone package; CI passed on PHP 8.3/8.4/8.5 and MySQL 8.4 with 63 tests / 228 assertions, plus clean-host Laravel 13 install and migration rollback verification. Manual browser QA and independent security review remain before production. Game 02 (Classic Blackjack) is in active implementation after its specification baseline was approved. The 100-game catalog remains a planned scope, not a claim that all games are implemented. Tournament Management is implemented but not yet marketplace-ready. A game or add-on is production-ready only after standalone installation, security review, automated and integration tests, manual workflow verification, documentation, and release checks pass.

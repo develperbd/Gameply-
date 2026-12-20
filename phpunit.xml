@@ -16,6 +16,7 @@
         </testsuite>
         <testsuite name="Package Unit">
             <directory>packages/gameply/royal-roulette/tests</directory>
+            <directory>packages/gameply/classic-blackjack/tests</directory>
         </testsuite>
     </testsuites>
     <source>
