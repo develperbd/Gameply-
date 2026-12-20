@@ -46,6 +46,16 @@ final class RummyDeck
         return $cards;
     }
 
+    public static function shuffle(array $cards): array
+    {
+        for ($index = count($cards) - 1; $index > 0; $index--) {
+            $swap = random_int(0, $index);
+            [$cards[$index], $cards[$swap]] = [$cards[$swap], $cards[$index]];
+        }
+
+        return array_values($cards);
+    }
+
     public static function rankValue(string $rank): int
     {
         return match ($rank) {
