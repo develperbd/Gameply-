@@ -21,7 +21,8 @@
     "gameply/baccarat-royale": "@dev",
     "gameply/video-poker": "@dev",
     "gameply/caribbean-poker": "@dev",
-    "gameply/three-card-poker": "@dev"
+    "gameply/three-card-poker": "@dev",
+    "gameply/sic-bo": "@dev"
   },
   "require-dev": {
     "fakerphp/faker": "^1.24",

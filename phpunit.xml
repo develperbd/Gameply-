@@ -21,6 +21,7 @@
             <directory>packages/gameply/video-poker/tests</directory>
             <directory>packages/gameply/caribbean-poker/tests</directory>
             <directory>packages/gameply/three-card-poker/tests</directory>
+            <directory>packages/gameply/sic-bo/tests</directory>
         </testsuite>
     </testsuites>
     <source>
