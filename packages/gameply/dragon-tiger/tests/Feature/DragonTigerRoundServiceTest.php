@@ -22,6 +22,7 @@ final class DragonTigerRoundServiceTest extends TestCase
 
         $this->assertSame('prediction_open', $round->status);
         $this->assertSame(64, strlen($round->commitment));
+        $this->assertSame($round->commitment, CardDeck::commitment($round->uuid, $round->nonce, $round->dragon_card, $round->tiger_card));
         $this->assertArrayNotHasKey('dragon_card', $round->toArray());
         $this->assertArrayNotHasKey('tiger_card', $round->toArray());
         $this->assertArrayNotHasKey('deck', $round->toArray());
@@ -56,7 +57,7 @@ final class DragonTigerRoundServiceTest extends TestCase
         $this->assertDatabaseCount('dragon_tiger_actions', 1);
     }
 
-    public function test_second_active_round_and_changed_prediction_are_rejected(): void
+    public function test_changed_prediction_after_resolution_is_rejected(): void
     {
         $service = app(DragonTigerRoundService::class);
         $round = $this->makeRound('5', '3');
