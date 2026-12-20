@@ -16,6 +16,9 @@ final class RummyArenaMove extends Model
 
     protected function casts(): array
     {
-        return ['metadata' => 'array'];
+        return [
+            'card_id' => 'encrypted',
+            'metadata' => 'array',
+        ];
     }
 }
