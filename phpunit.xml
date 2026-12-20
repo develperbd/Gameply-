@@ -14,6 +14,9 @@
         <testsuite name="Feature">
             <directory>tests/Feature</directory>
         </testsuite>
+        <testsuite name="Package Unit">
+            <directory>packages/gameply/royal-roulette/tests</directory>
+        </testsuite>
     </testsuites>
     <source>
         <include>

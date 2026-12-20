@@ -98,3 +98,36 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: root
         run: php artisan test
+
+  royal-roulette-standalone:
+    name: Royal Roulette standalone Laravel host
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, tokenizer, xml, ctype, curl
+          coverage: none
+
+      - name: Create clean Laravel 13 host
+        run: composer create-project laravel/laravel:^13.0 "${RUNNER_TEMP}/royal-roulette-host" --no-interaction --prefer-dist
+
+      - name: Install Royal Roulette without Gameply Core
+        working-directory: ${{ runner.temp }}/royal-roulette-host
+        run: |
+          composer config repositories.gameply '{"type":"path","url":"${{ github.workspace }}/packages/gameply/royal-roulette","options":{"symlink":false}}'
+          composer require gameply/royal-roulette:@dev --no-interaction --prefer-dist
+
+      - name: Verify standalone migrations, routes, scheduler and command
+        working-directory: ${{ runner.temp }}/royal-roulette-host
+        run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
+          php artisan migrate --force
+          php artisan route:list --path=royal-roulette
+          php artisan schedule:list | grep -q 'royal-roulette:resolve-expired'
+          php artisan royal-roulette:resolve-expired
