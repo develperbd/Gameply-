@@ -254,6 +254,68 @@ final class RummyArenaRoutesTest extends TestCase
         $this->assertSame(64, strlen($resolved->json('data.nonce')));
     }
 
+    public function test_invalid_declaration_rolls_back_discard_and_preserves_player_hand(): void
+    {
+        $player = $this->createUser();
+        $roundId = $this->actingAs($player)->postJson('/rummy-arena/rounds')->assertCreated()->json('data.id');
+        $round = RummyArenaRound::query()->findOrFail($roundId);
+        $fullDeck = RummyDeck::shuffled();
+        $available = $fullDeck;
+
+        $takeCard = static function (string $rank, string $suit) use (&$available): array {
+            foreach ($available as $index => $card) {
+                if ($card['kind'] === 'card' && $card['rank'] === $rank && $card['suit'] === $suit) {
+                    array_splice($available, $index, 1);
+                    return $card;
+                }
+            }
+
+            throw new \RuntimeException('Required test card is missing.');
+        };
+
+        $wildIndicator = $takeCard('Q', 'spades');
+        $initialDiscard = array_shift($available);
+        $hand = [];
+        foreach (['2', '5', '8'] as $rank) {
+            foreach (['clubs', 'diamonds', 'hearts', 'spades'] as $suit) {
+                $hand[] = $takeCard($rank, $suit);
+            }
+        }
+        $hand[] = $takeCard('10', 'spades');
+        $extra = array_shift($available);
+        $hand[] = $extra;
+        $opponentHand = array_splice($available, 0, 13);
+
+        $round->forceFill([
+            'player_hand' => $hand,
+            'opponent_hand' => $opponentHand,
+            'deck' => $fullDeck,
+            'stock' => array_values($available),
+            'discard_pile' => [$initialDiscard],
+            'wild_indicator' => $wildIndicator,
+            'wild_rank' => 'Q',
+            'initial_discard_id' => $initialDiscard['id'],
+            'commitment' => RummyDeck::commitment($round->uuid, $round->nonce, $fullDeck, $wildIndicator, $initialDiscard),
+            'status' => 'player_discard',
+            'draw_source' => 'stock',
+            'drawn_card_id' => $extra['id'],
+            'state_version' => 2,
+        ])->save();
+
+        $this->actingAs($player)->postJson('/rummy-arena/rounds/'.$roundId.'/discard', [
+            'card_id' => $extra['id'],
+            'declare' => true,
+            'idempotency_key' => 'invalid-rummy-declaration',
+            'state_version' => 2,
+        ])->assertUnprocessable()->assertJsonValidationErrors('declaration');
+
+        $unchanged = RummyArenaRound::query()->findOrFail($roundId);
+        $this->assertSame('player_discard', $unchanged->status);
+        $this->assertSame(2, $unchanged->state_version);
+        $this->assertCount(14, $unchanged->player_hand);
+        $this->assertDatabaseCount('rummy_arena_moves', 0);
+    }
+
     public function test_hands_deck_stock_nonce_and_bot_seed_are_encrypted_at_rest(): void
     {
         $player = $this->createUser();
