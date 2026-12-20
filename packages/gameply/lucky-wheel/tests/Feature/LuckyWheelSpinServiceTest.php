@@ -23,6 +23,8 @@ final class LuckyWheelSpinServiceTest extends TestCase
         $this->assertCount(8, $spin->segment_snapshot);
         $this->assertSame(64, strlen($spin->config_hash));
         $this->assertSame(64, strlen($spin->commitment));
+        $expectedCommitment = hash('sha256', implode('|', ['gameply.lucky-wheel.v1', $spin->uuid, $spin->nonce, $spin->config_hash, $spin->winning_segment['segment_key']]));
+        $this->assertSame($expectedCommitment, $spin->commitment);
         $this->assertArrayNotHasKey('winning_segment', $spin->toArray());
         $this->assertArrayNotHasKey('nonce', $spin->toArray());
         $this->assertDatabaseHas('lucky_wheel_player_locks', ['player_id' => 'player-1']);
