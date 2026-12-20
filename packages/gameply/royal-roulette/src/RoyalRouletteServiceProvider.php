@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Gameply\RoyalRoulette;
+
+use Illuminate\Support\ServiceProvider;
+
+final class RoyalRouletteServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->mergeConfigFrom(__DIR__.'/../config/royal-roulette.php', 'royal-roulette');
+    }
+
+    public function boot(): void
+    {
+        $this->publishes([__DIR__.'/../config/royal-roulette.php' => config_path('royal-roulette.php')], 'royal-roulette-config');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+    }
+}
