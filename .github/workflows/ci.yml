@@ -2,7 +2,7 @@ name: Gameply CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**', 'fix/**', 'spec/**']
   pull_request:
     branches: [main]
 
@@ -448,3 +448,35 @@ jobs:
           php artisan migrate:rollback --step=1 --force
           php artisan migrate --force
           php artisan route:list --path=teen-patti
+
+
+  rummy-arena-standalone:
+    name: Rummy Arena standalone Laravel host
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, tokenizer, xml, ctype, curl
+          coverage: none
+
+      - name: Create clean Laravel 13 host
+        run: composer create-project laravel/laravel:^13.0 "${RUNNER_TEMP}/rummy-arena-host" --no-interaction --prefer-dist
+
+      - name: Install Rummy Arena without Gameply Core
+        working-directory: ${{ runner.temp }}/rummy-arena-host
+        run: |
+          composer config repositories.gameply '{"type":"path","url":"${{ github.workspace }}/packages/gameply/rummy-arena","options":{"symlink":false}}'
+          composer require gameply/rummy-arena:@dev --no-interaction --prefer-dist
+
+      - name: Verify standalone migrations and routes
+        working-directory: ${{ runner.temp }}/rummy-arena-host
+        run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
+          php artisan migrate --force
+          php artisan route:list --path=rummy-arena
