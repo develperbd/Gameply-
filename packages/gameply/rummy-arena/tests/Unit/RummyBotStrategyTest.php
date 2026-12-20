@@ -60,7 +60,7 @@ final class RummyBotStrategyTest extends TestCase
 
         $this->assertSame($first, $second);
         $this->assertContains($first, ['stock', 'discard']);
-        $this->assertSame('stock', RummyBotStrategy::chooseDrawSource($hand, null, $discard, 'Q', 'fixed-seed'));
+        $this->assertSame('discard', RummyBotStrategy::chooseDrawSource($hand, null, $discard, 'Q', 'fixed-seed'));
     }
 
     private function card(string $id, string $rank, string $suit): array
