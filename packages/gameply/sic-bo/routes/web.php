@@ -9,6 +9,7 @@ Route::middleware(['web', 'auth', EnsureSicBoEnabled::class])
     ->name('sic-bo.')
     ->group(function (): void {
         Route::get('/', [SicBoController::class, 'index'])->name('index');
+        Route::get('/probabilities', [SicBoController::class, 'probabilities'])->name('probabilities');
         Route::get('/rounds/current', [SicBoController::class, 'current'])->name('rounds.current');
         Route::post('/rounds', [SicBoController::class, 'store'])
             ->middleware('throttle:sic-bo-round')
