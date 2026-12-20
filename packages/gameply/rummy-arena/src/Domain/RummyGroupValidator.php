@@ -85,7 +85,10 @@ final class RummyGroupValidator
         $ids = [];
 
         foreach ($cards as $card) {
-            if (is_array($card) === false || ! isset($card['id'], $card['kind'])) {
+            if (is_array($card) === false
+                || ! isset($card['id'], $card['kind'])
+                || is_string($card['id']) === false
+                || $card['id'] === '') {
                 throw new InvalidArgumentException('Rummy hand contains an invalid card identity.');
             }
 
