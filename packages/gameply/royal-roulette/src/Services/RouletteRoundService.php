@@ -20,16 +20,27 @@ final class RouletteRoundService
             throw ValidationException::withMessages(['duration' => 'Round duration must be between 10 and 3600 seconds.']);
         }
 
-        $uuid = (string) Str::uuid();
-        $seed = bin2hex(random_bytes(32));
-        $result = random_int(0, 36);
-        $commitment = hash('sha256', implode('|', ['gameply.royal-roulette.v1', $uuid, $seed, (string) $result]));
+        return DB::transaction(function () use ($durationSeconds): RouletteRound {
+            $activeRound = RouletteRound::query()
+                ->where('status', 'open')
+                ->lockForUpdate()
+                ->first();
 
-        return RouletteRound::query()->create([
-            'uuid' => $uuid, 'status' => 'open', 'commitment' => $commitment,
-            'secret_seed' => $seed, 'result' => $result,
-            'opens_at' => now(), 'closes_at' => now()->addSeconds($durationSeconds),
-        ]);
+            if ($activeRound !== null) {
+                throw ValidationException::withMessages(['round' => 'Resolve the current round before opening another one.']);
+            }
+
+            $uuid = (string) Str::uuid();
+            $seed = bin2hex(random_bytes(32));
+            $result = random_int(0, 36);
+            $commitment = hash('sha256', implode('|', ['gameply.royal-roulette.v1', $uuid, $seed, (string) $result]));
+
+            return RouletteRound::query()->create([
+                'uuid' => $uuid, 'status' => 'open', 'commitment' => $commitment,
+                'secret_seed' => $seed, 'result' => $result,
+                'opens_at' => now(), 'closes_at' => now()->addSeconds($durationSeconds),
+            ]);
+        });
     }
 
     public function submitPrediction(RouletteRound $round, string $playerId, string $idempotencyKey, array $selections, int $maximumSelections = 12): RoulettePrediction
