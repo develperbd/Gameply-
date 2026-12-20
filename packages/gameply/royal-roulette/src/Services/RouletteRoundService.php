@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Gameply\RoyalRoulette\Services;
 
 use Gameply\RoyalRoulette\Domain\RouletteWheel;
+use Gameply\RoyalRoulette\Models\RouletteEvent;
 use Gameply\RoyalRoulette\Models\RoulettePrediction;
 use Gameply\RoyalRoulette\Models\RouletteRound;
 use Illuminate\Support\Facades\DB;
@@ -13,14 +14,14 @@ use Illuminate\Validation\ValidationException;
 
 final class RouletteRoundService
 {
-    public function createRound(int $durationSeconds = 60): RouletteRound
+    public function createRound(int $durationSeconds = 60, ?string $actorId = null): RouletteRound
     {
         if ($durationSeconds < 10 || $durationSeconds > 3600) {
 
             throw ValidationException::withMessages(['duration' => 'Round duration must be between 10 and 3600 seconds.']);
         }
 
-        return DB::transaction(function () use ($durationSeconds): RouletteRound {
+        return DB::transaction(function () use ($durationSeconds, $actorId): RouletteRound {
             $activeRound = RouletteRound::query()
                 ->where('status', 'open')
                 ->lockForUpdate()
@@ -35,11 +36,17 @@ final class RouletteRoundService
             $result = random_int(0, 36);
             $commitment = hash('sha256', implode('|', ['gameply.royal-roulette.v1', $uuid, $seed, (string) $result]));
 
-            return RouletteRound::query()->create([
+            $round = RouletteRound::query()->create([
                 'uuid' => $uuid, 'status' => 'open', 'commitment' => $commitment,
                 'secret_seed' => $seed, 'result' => $result,
                 'opens_at' => now(), 'closes_at' => now()->addSeconds($durationSeconds),
             ]);
+
+            $this->recordEvent($round, 'round.created', $actorId, [
+                'closes_at' => $round->closes_at?->toIso8601String(),
+            ]);
+
+            return $round;
         });
     }
 
@@ -93,18 +100,25 @@ final class RouletteRoundService
                 throw ValidationException::withMessages(['prediction' => 'A prediction has already been submitted for this player and round.']);
             }
 
-            return RoulettePrediction::query()->create([
+            $prediction = RoulettePrediction::query()->create([
                 'round_id' => $locked->getKey(),
                 'player_id' => $playerId,
                 'idempotency_key' => $idempotencyKey,
                 'selections' => $normalized,
             ]);
+
+            $this->recordEvent($locked, 'prediction.submitted', $playerId, [
+                'prediction_id' => $prediction->getKey(),
+                'selection_count' => count($normalized),
+            ]);
+
+            return $prediction;
         });
     }
 
-    public function resolve(RouletteRound $round): RouletteRound
+    public function resolve(RouletteRound $round, ?string $actorId = null): RouletteRound
     {
-        return DB::transaction(function () use ($round): RouletteRound {
+        return DB::transaction(function () use ($round, $actorId): RouletteRound {
             $locked = RouletteRound::query()->lockForUpdate()->findOrFail($round->getKey());
             if ($locked->status === 'resolved') {
 
@@ -125,7 +139,20 @@ final class RouletteRoundService
                 $prediction->forceFill(['outcomes' => $outcomes])->save();
             });
 
+            $this->recordEvent($locked, 'round.resolved', $actorId, ['result' => $result]);
+
             return $locked->refresh();
         });
+    }
+
+    private function recordEvent(RouletteRound $round, string $eventType, ?string $actorId, array $metadata = []): void
+    {
+        RouletteEvent::query()->create([
+            'round_id' => $round->getKey(),
+            'event_type' => $eventType,
+            'actor_id' => $actorId,
+            'metadata' => $metadata,
+            'created_at' => now(),
+        ]);
     }
 }
