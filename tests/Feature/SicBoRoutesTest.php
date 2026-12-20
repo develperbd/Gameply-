@@ -75,6 +75,27 @@ final class SicBoRoutesTest extends TestCase
         $this->assertSame(64, strlen($nonce));
     }
 
+    public function test_foreign_player_cannot_read_or_predict_another_players_round(): void
+    {
+        $owner = $this->createUser();
+        $other = User::query()->create([
+            'username' => 'sic-bo-other',
+            'name' => 'Other Sic Bo Player',
+            'email' => 'sic-bo-other@example.test',
+            'password' => 'StrongPassword123',
+            'status' => 'active',
+        ]);
+
+        $roundId = $this->actingAs($owner)->postJson('/sic-bo/rounds')->assertCreated()->json('data.id');
+
+        $this->actingAs($other)->getJson('/sic-bo/rounds/'.$roundId)->assertNotFound();
+        $this->actingAs($other)->postJson('/sic-bo/rounds/'.$roundId.'/prediction', [
+            'prediction_type' => 'big',
+            'idempotency_key' => 'foreign-prediction',
+            'state_version' => 1,
+        ])->assertNotFound();
+    }
+
     private function createUser(): User
     {
         return User::query()->create([
