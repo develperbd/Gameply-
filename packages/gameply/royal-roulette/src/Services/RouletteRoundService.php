@@ -97,6 +97,7 @@ final class RouletteRoundService
             }
 
             $result = (int) $locked->result;
+
             $locked->forceFill(['status' => 'resolved', 'resolved_at' => now()])->save();
             $locked->predictions()->each(function (RoulettePrediction $prediction) use ($result): void {
                 $outcomes = array_map(static fn (array $selection): array => [
@@ -104,6 +105,7 @@ final class RouletteRoundService
                 ], $prediction->selections);
                 $prediction->forceFill(['outcomes' => $outcomes])->save();
             });
+
             return $locked->refresh();
         });
     }
