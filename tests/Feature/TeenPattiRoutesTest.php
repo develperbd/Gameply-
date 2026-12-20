@@ -8,6 +8,7 @@ use App\Models\User;
 use Gameply\TeenPatti\Services\TeenPattiRoundService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 final class TeenPattiRoutesTest extends TestCase
@@ -102,7 +103,7 @@ final class TeenPattiRoutesTest extends TestCase
         $round = $service->createRound($playerId);
         $service->decide($round, $playerId, 'showdown', 'quota-round-decision', 1);
 
-        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $this->expectException(ValidationException::class);
         $service->createRound($playerId);
     }
 
