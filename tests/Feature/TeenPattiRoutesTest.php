@@ -159,12 +159,12 @@ final class TeenPattiRoutesTest extends TestCase
             'state_version' => 1,
         ])->assertUnprocessable();
 
-        $secondRoundId = $this->actingAs($this->createUser())->postJson('/teen-patti/rounds')->assertCreated()->json('data.id');
+        $secondRoundId = $this->actingAs($player)->postJson('/teen-patti/rounds')->assertCreated()->json('data.id');
         $this->actingAs($player)->postJson('/teen-patti/rounds/'.$secondRoundId.'/decision', [
             'decision' => 'showdown',
             'idempotency_key' => 'stale-decision',
             'state_version' => 2,
-        ])->assertNotFound();
+        ])->assertUnprocessable()->assertJsonValidationErrors('state_version');
     }
 
     public function test_foreign_player_cannot_read_or_decide_another_players_round(): void
