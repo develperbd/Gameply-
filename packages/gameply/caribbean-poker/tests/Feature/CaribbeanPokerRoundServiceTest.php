@@ -249,10 +249,21 @@ final class CaribbeanPokerRoundServiceTest extends TestCase
         $service->decide($round, 'player-1', 'continue', 'stale-state', 2);
     }
 
-    public function test_player_cannot_create_a_second_active_round_or_exceed_hourly_quota(): void
+    public function test_player_cannot_create_a_second_active_round(): void
     {
         $service = app(CaribbeanPokerRoundService::class);
         $service->createRound('player-1');
+
+        $this->expectException(ValidationException::class);
+        $service->createRound('player-1');
+    }
+
+    public function test_round_creation_respects_configured_hourly_quota(): void
+    {
+        config()->set('caribbean-poker.max_rounds_per_hour', 1);
+        $service = app(CaribbeanPokerRoundService::class);
+        $round = $service->createRound('player-1');
+        $round->forceFill(['status' => 'resolved'])->save();
 
         $this->expectException(ValidationException::class);
         $service->createRound('player-1');
