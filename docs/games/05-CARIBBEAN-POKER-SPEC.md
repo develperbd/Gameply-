@@ -2,7 +2,7 @@
 
 **Module ID:** `gameply.caribbean-poker`  
 **Catalog slot:** 05 — Casino-style classics  
-**Status:** Specification ready for implementation; no gameplay implementation is claimed.  
+**Status:** Initial standalone implementation is in progress on the Game 05 feature branch; not yet accepted or production-ready.  
 **Product mode:** Free single-player practice and decision training only. No deposits, wagers, cash-out, cash prizes, transferable balances, or redeemable points.
 
 ## 1. Product objective
@@ -82,12 +82,10 @@ Optional hand-strength bonus is disabled in v1 to keep decision scoring understa
 
 ## 6. State machine
 
-- `created`: deck commitment and encrypted deck created.
 - `decision_open`: player/dealer cards dealt; one dealer card visible; player may decide.
 - `resolved`: decision locked, full dealer hand and result revealed, practice score finalized.
-- `cancelled`: system cancellation before player decision.
 
-Only legal transition: `created → decision_open → resolved`, or `created/decision_open → cancelled` under documented administrative recovery policy. A resolved round is immutable.
+Only legal transition: `decision_open → resolved`. A resolved round is immutable.
 
 ## 7. Deck generation and integrity
 
