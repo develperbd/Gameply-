@@ -9,8 +9,8 @@ use Gameply\ClassicBlackjack\Models\BlackjackHand;
 use Gameply\ClassicBlackjack\Services\BlackjackHandService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
 final class BlackjackHandServiceTest extends TestCase
