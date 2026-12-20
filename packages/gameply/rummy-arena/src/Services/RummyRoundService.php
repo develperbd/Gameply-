@@ -83,6 +83,7 @@ final class RummyRoundService
                 'stock' => $stock,
                 'discard_pile' => [$initialDiscard],
                 'wild_indicator' => $indicator,
+                'initial_discard_id' => $initialDiscard['id'],
                 'wild_rank' => $indicator['rank'],
                 'nonce' => $nonce,
                 'bot_seed' => $botSeed,
