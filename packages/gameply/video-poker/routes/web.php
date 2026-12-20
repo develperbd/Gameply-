@@ -15,6 +15,6 @@ Route::middleware(['web', 'auth', EnsureVideoPokerEnabled::class])
             ->name('rounds.store');
         Route::get('/rounds/{round}', [VideoPokerController::class, 'show'])->name('rounds.show');
         Route::post('/rounds/{round}/draw', [VideoPokerController::class, 'draw'])
-            ->middleware('throttle:video-poker-round')
+            ->middleware('throttle:video-poker-draw')
             ->name('rounds.draw');
     });
