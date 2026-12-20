@@ -193,3 +193,34 @@ jobs:
           php artisan migrate:rollback --step=1 --force
           php artisan migrate --force
           php artisan route:list --path=baccarat-royale
+
+  video-poker-standalone:
+    name: Video Poker standalone Laravel host
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, tokenizer, xml, ctype, curl
+          coverage: none
+
+      - name: Create clean Laravel 13 host
+        run: composer create-project laravel/laravel:^13.0 "${RUNNER_TEMP}/video-poker-host" --no-interaction --prefer-dist
+
+      - name: Install Video Poker without Gameply Core
+        working-directory: ${{ runner.temp }}/video-poker-host
+        run: |
+          composer config repositories.gameply '{"type":"path","url":"${{ github.workspace }}/packages/gameply/video-poker","options":{"symlink":false}}'
+          composer require gameply/video-poker:@dev --no-interaction --prefer-dist
+
+      - name: Verify standalone migrations and routes
+        working-directory: ${{ runner.temp }}/video-poker-host
+        run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
+          php artisan migrate --force
+          php artisan route:list --path=video-poker
