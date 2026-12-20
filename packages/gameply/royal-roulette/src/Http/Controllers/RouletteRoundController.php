@@ -22,6 +22,26 @@ final class RouletteRoundController
         ]], 201);
     }
 
+    public function current(): JsonResponse
+    {
+        $round = RouletteRound::query()->latest('id')->first();
+
+        if (! $round) {
+            return response()->json(['data' => null]);
+        }
+
+        return response()->json(['data' => [
+            'id' => $round->getKey(),
+            'uuid' => $round->uuid,
+            'status' => $round->status,
+            'commitment' => $round->commitment,
+            'opens_at' => $round->opens_at,
+            'closes_at' => $round->closes_at,
+            'result' => $round->status === 'resolved' ? $round->result : null,
+            'revealed_seed' => $round->status === 'resolved' ? $round->secret_seed : null,
+        ]]);
+    }
+
     public function show(RouletteRound $round): JsonResponse
     {
         return response()->json(['data' => [
