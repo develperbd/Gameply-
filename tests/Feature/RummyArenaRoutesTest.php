@@ -96,6 +96,25 @@ final class RummyArenaRoutesTest extends TestCase
         $this->assertNotSame($drawnCardId, $storedMove->card_id);
     }
 
+    public function test_stale_state_version_is_rejected_without_mutating_the_round(): void
+    {
+        $player = $this->createUser();
+        $roundId = $this->actingAs($player)->postJson('/rummy-arena/rounds')->assertCreated()->json('data.id');
+
+        $this->actingAs($player)->postJson('/rummy-arena/rounds/'.$roundId.'/draw', [
+            'source' => 'stock',
+            'idempotency_key' => 'stale-rummy-draw',
+            'state_version' => 2,
+        ])->assertUnprocessable()->assertJsonValidationErrors('state_version');
+
+        $this->assertDatabaseCount('rummy_arena_moves', 0);
+        $this->assertDatabaseHas('rummy_arena_rounds', [
+            'id' => $roundId,
+            'status' => 'player_draw',
+            'state_version' => 1,
+        ]);
+    }
+
     public function test_player_cannot_immediately_discard_card_taken_from_open_discard(): void
     {
         $player = $this->createUser();
