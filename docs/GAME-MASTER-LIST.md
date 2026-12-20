@@ -10,7 +10,7 @@
 05. Caribbean Poker — five-card dealer comparison, qualification rules, decision training, and non-cash practice scoring. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
 06. Three Card Poker — three-card dealer comparison, Queen-high qualification, and Continue/Fold decision practice. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
 07. Sic Bo — three-dice predictions, exact probability education, and non-cash practice scoring. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
-08. Dragon Tiger — two-card comparison and round history.
+08. Dragon Tiger — two-card Dragon/Tiger/Tie prediction, rank comparison, and non-cash practice scoring. Status: specification ready; implementation not started.
 09. Keno Stars — number selection, draw simulation, and match statistics.
 10. Lucky Wheel — configurable segments, animation, and non-monetary rewards.
 
