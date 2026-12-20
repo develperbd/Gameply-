@@ -70,7 +70,9 @@ final class RoyalRouletteRoutesTest extends TestCase
         $this->actingAs($player)
             ->getJson('/royal-roulette/rounds/current')
             ->assertOk()
-            ->assertJsonPath('data.prediction_submitted', true);
+            ->assertJsonPath('data.prediction_submitted', true)
+            ->assertJsonPath('data.prediction.selections.0.value', 7)
+            ->assertJsonMissingPath('data.revealed_seed');
     }
 
     private function createUser(string $username): User
