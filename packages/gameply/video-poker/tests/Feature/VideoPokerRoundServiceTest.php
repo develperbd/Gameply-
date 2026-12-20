@@ -61,9 +61,9 @@ final class VideoPokerRoundServiceTest extends TestCase
     {
         $deck = $this->deckWith([
             ['rank' => 'A', 'suit' => 'clubs'],
-            ['rank' => 'K', 'suit' => 'diamonds'],
-            ['rank' => 'Q', 'suit' => 'hearts'],
-            ['rank' => 'J', 'suit' => 'spades'],
+            ['rank' => 'K', 'suit' => 'clubs'],
+            ['rank' => 'Q', 'suit' => 'clubs'],
+            ['rank' => 'J', 'suit' => 'clubs'],
             ['rank' => '10', 'suit' => 'clubs'],
         ]);
         $round = $this->makeRound($deck);
