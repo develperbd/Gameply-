@@ -53,6 +53,24 @@ final class TeenPattiRoutesTest extends TestCase
             ->assertJsonPath('data.nonce', null);
 
         $this->assertSame(64, strlen($response->json('data.commitment')));
+        $identities = array_map(
+            static fn (array $card): string => $card['rank'].':'.$card['suit'],
+            $response->json('data.player_cards'),
+        );
+        $this->assertCount(3, array_unique($identities));
+    }
+
+    public function test_player_cannot_create_a_second_open_decision_round(): void
+    {
+        $player = $this->createUser();
+        $this->actingAs($player)->postJson('/teen-patti/rounds')->assertCreated();
+
+        $this->actingAs($player)
+            ->postJson('/teen-patti/rounds')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('round');
+
+        $this->assertDatabaseCount('teen_patti_rounds', 1);
     }
 
     public function test_showdown_resolves_and_reveals_dealer_hand_and_verification_payload(): void
@@ -82,6 +100,9 @@ final class TeenPattiRoutesTest extends TestCase
         $this->assertIsString($nonce);
         $this->assertSame(64, strlen($nonce));
         $this->assertContains($resolved->json('data.winner'), ['player', 'dealer', 'tie']);
+        $sixCards = array_merge($resolved->json('data.player_cards'), $resolved->json('data.dealer_cards'));
+        $identities = array_map(static fn (array $card): string => $card['rank'].':'.$card['suit'], $sixCards);
+        $this->assertCount(6, array_unique($identities));
         $this->assertContains($resolved->json('data.score_awarded'), [0, 10, 40]);
     }
 
