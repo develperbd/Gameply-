@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Gameply\KenoStars\Services;
 
-use Gameply\KenoStars\Domain\KenoProbability;
 use Gameply\KenoStars\Domain\KenoResult;
 use Gameply\KenoStars\Domain\KenoScorer;
 use Gameply\KenoStars\Domain\KenoSelection;
