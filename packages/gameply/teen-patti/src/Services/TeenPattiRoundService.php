@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Gameply\TeenPatti\Services;
 
 use Gameply\TeenPatti\Domain\TeenPattiComparison;
-use Gameply\TeenPatti\Domain\TeenPattiDeck;
 use Gameply\TeenPatti\Domain\TeenPattiDecisionScorer;
+use Gameply\TeenPatti\Domain\TeenPattiDeck;
 use Gameply\TeenPatti\Domain\TeenPattiHandEvaluator;
 use Gameply\TeenPatti\Models\TeenPattiAction;
 use Gameply\TeenPatti\Models\TeenPattiEvent;
