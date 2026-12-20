@@ -76,7 +76,7 @@ final class LuckyWheelRoutesTest extends TestCase
         $first = LuckyWheelSegment::query()->firstOrFail();
         $this->actingAs($manager)
             ->patchJson('/lucky-wheel/manage/segments/'.$first->getKey().'/status', ['is_active' => false])
-            ->assertUnprocessable();
+            ->assertOk();
 
         $this->assertFalse($first->fresh()->is_active);
         $second = LuckyWheelSegment::query()->where('is_active', true)->firstOrFail();
