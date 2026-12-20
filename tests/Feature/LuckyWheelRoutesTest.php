@@ -78,7 +78,12 @@ final class LuckyWheelRoutesTest extends TestCase
             ->patchJson('/lucky-wheel/manage/segments/'.$first->getKey().'/status', ['is_active' => false])
             ->assertUnprocessable();
 
-        $this->assertTrue($first->fresh()->is_active);
+        $this->assertFalse($first->fresh()->is_active);
+        $second = LuckyWheelSegment::query()->where('is_active', true)->firstOrFail();
+        $this->actingAs($manager)
+            ->patchJson('/lucky-wheel/manage/segments/'.$second->getKey().'/status', ['is_active' => false])
+            ->assertUnprocessable();
+        $this->assertTrue($second->fresh()->is_active);
     }
 
     public function test_disabled_module_hides_player_and_manager_routes(): void
@@ -89,6 +94,39 @@ final class LuckyWheelRoutesTest extends TestCase
         $this->actingAs($player)->get('/lucky-wheel')->assertNotFound();
         $this->actingAs($player)->postJson('/lucky-wheel/spins')->assertNotFound();
         $this->actingAs($player)->get('/lucky-wheel/manage')->assertNotFound();
+    }
+
+    public function test_player_can_resolve_only_their_own_spin(): void
+    {
+        $owner = $this->createUser();
+        $other = User::query()->create([
+            'username' => 'lucky-wheel-other',
+            'name' => 'Other Player',
+            'email' => 'lucky-wheel-other@example.test',
+            'password' => 'StrongPassword123',
+            'status' => 'active',
+        ]);
+
+        $spin = $this->actingAs($owner)->postJson('/lucky-wheel/spins')->assertCreated();
+        $spinId = $spin->json('data.id');
+
+        $this->actingAs($other)
+            ->postJson('/lucky-wheel/spins/'.$spinId.'/resolve', [
+                'idempotency_key' => 'foreign-spin',
+                'state_version' => 1,
+            ])
+            ->assertNotFound();
+
+        $resolved = $this->actingAs($owner)
+            ->postJson('/lucky-wheel/spins/'.$spinId.'/resolve', [
+                'idempotency_key' => 'owner-spin',
+                'state_version' => 1,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'resolved');
+
+        $this->assertNotNull($resolved->json('data.winning_segment.segment_key'));
+        $this->assertSame(64, strlen($resolved->json('data.nonce')));
     }
 
     private function createUser(): User
