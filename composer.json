@@ -11,7 +11,8 @@
     "laravel/tinker": "^3.0",
     "gameply/tournament-management": "@dev",
     "gameply/royal-roulette": "@dev",
-    "gameply/classic-blackjack": "@dev"
+    "gameply/classic-blackjack": "@dev",
+    "gameply/baccarat-royale": "@dev"
   },
   "require-dev": {
     "fakerphp/faker": "^1.24",

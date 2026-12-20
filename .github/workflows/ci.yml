@@ -162,3 +162,34 @@ jobs:
           php artisan migrate:rollback --step=1 --force
           php artisan migrate --force
           php artisan route:list --path=classic-blackjack
+
+  baccarat-royale-standalone:
+    name: Baccarat Royale standalone Laravel host
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, tokenizer, xml, ctype, curl
+          coverage: none
+
+      - name: Create clean Laravel 13 host
+        run: composer create-project laravel/laravel:^13.0 "${RUNNER_TEMP}/baccarat-royale-host" --no-interaction --prefer-dist
+
+      - name: Install Baccarat Royale without Gameply Core
+        working-directory: ${{ runner.temp }}/baccarat-royale-host
+        run: |
+          composer config repositories.gameply '{"type":"path","url":"${{ github.workspace }}/packages/gameply/baccarat-royale","options":{"symlink":false}}'
+          composer require gameply/baccarat-royale:@dev --no-interaction --prefer-dist
+
+      - name: Verify standalone migrations and routes
+        working-directory: ${{ runner.temp }}/baccarat-royale-host
+        run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
+          php artisan migrate --force
+          php artisan route:list --path=baccarat-royale
