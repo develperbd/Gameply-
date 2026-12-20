@@ -138,6 +138,7 @@ final class TeenPattiHandEvaluatorTest extends TestCase
     private function hand(array $ranks, string $suit = 'clubs'): array
     {
         $suits = ['clubs', 'diamonds', 'hearts'];
+
         return array_map(
             static fn (string $rank, int $index): array => ['rank' => $rank, 'suit' => $suit === 'clubs' ? $suits[$index] : $suit],
             $ranks,
