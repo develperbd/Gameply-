@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Gameply\RoyalRoulette\Models\RouletteRound;
+use Gameply\RoyalRoulette\Services\RouletteRoundService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -73,6 +74,23 @@ final class RoyalRouletteRoutesTest extends TestCase
             ->assertJsonPath('data.prediction_submitted', true)
             ->assertJsonPath('data.prediction.selections.0.value', 7)
             ->assertJsonMissingPath('data.revealed_seed');
+
+        $this->travel(61)->seconds();
+        app(RouletteRoundService::class)->resolve(RouletteRound::query()->findOrFail($roundId));
+
+        $this->actingAs($player)
+            ->getJson('/royal-roulette/rounds/current')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'resolved')
+            ->assertJsonStructure([
+                'data' => [
+                    'prediction' => [
+                        'outcomes' => [
+                            ['type', 'value', 'correct'],
+                        ],
+                    ],
+                ],
+            ]);
     }
 
     private function createUser(string $username): User
