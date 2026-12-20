@@ -22,6 +22,7 @@
             <directory>packages/gameply/caribbean-poker/tests</directory>
             <directory>packages/gameply/three-card-poker/tests</directory>
             <directory>packages/gameply/sic-bo/tests</directory>
+            <directory>packages/gameply/dragon-tiger/tests</directory>
         </testsuite>
     </testsuites>
     <source>

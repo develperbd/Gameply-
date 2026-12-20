@@ -2,7 +2,7 @@
 
 **Module ID:** `gameply.dragon-tiger`  
 **Catalog slot:** 08 — Fast card comparison games  
-**Status:** Specification ready for implementation; no gameplay implementation is claimed.  
+**Status:** Initial standalone implementation is in progress on the Game 08 feature branch; not yet accepted or production-ready.  
 **Product mode:** Free single-player prediction practice only. No deposits, wagers, stakes, cash prizes, cash-out, transferable balances, or redeemable points.
 
 ## 1. Product objective
