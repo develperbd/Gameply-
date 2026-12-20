@@ -68,12 +68,12 @@
     function cardElement(card,index,canHold){
         const button=document.createElement('button');button.type='button';button.className='card '+(['hearts','diamonds'].includes(card.suit)?'red':'black');
         const isHeld=held.has(index);button.classList.toggle('held',isHeld);button.disabled=!canHold;
-        button.setAttribute('aria-pressed',String(isHeld));button.setAttribute('aria-label',(isHeld?'Held: ':'Not held: ')+card.rank+' of '+card.suit);
+        button.dataset.position=String(index);button.setAttribute('aria-pressed',String(isHeld));button.setAttribute('aria-label',(isHeld?'Held: ':'Not held: ')+card.rank+' of '+card.suit);
         const rank=document.createElement('span');rank.className='rank';rank.textContent=card.rank;
         const suit=document.createElement('span');suit.className='suit';suit.textContent=symbols[card.suit];
         const bottom=document.createElement('span');bottom.className='rank bottom';bottom.textContent=card.rank;
         button.append(rank,suit,bottom);
-        if(canHold)button.addEventListener('click',()=>{if(held.has(index))held.delete(index);else held.add(index);render();});
+        if(canHold)button.addEventListener('click',()=>{if(held.has(index))held.delete(index);else held.add(index);render();cardsElement.querySelector('[data-position="'+index+'"]')?.focus();});
         return button;
     }
 
