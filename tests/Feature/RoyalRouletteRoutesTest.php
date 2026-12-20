@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Gameply\RoyalRoulette\Models\RouletteRound;
 use Gameply\RoyalRoulette\Services\RouletteRoundService;
+use Gameply\RoyalRoulette\Services\RouletteRoundService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
 use Tests\TestCase;
@@ -39,6 +40,17 @@ final class RoyalRouletteRoutesTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_player_cannot_resolve_a_round_without_manager_permission(): void
+    {
+        $player = $this->createUser('ordinary-player');
+        $round = app(RouletteRoundService::class)->createRound(10);
+        $this->travel(11)->seconds();
+
+        $this->actingAs($player)
+            ->postJson('/royal-roulette/rounds/'.$round->id.'/resolve')
+            ->assertForbidden();
+    }
+
     public function test_authorized_manager_can_open_a_round_and_player_can_submit_once(): void
     {
         Gate::define('royal-roulette.manage', fn (User $user): bool => true);
@@ -61,12 +73,22 @@ final class RoyalRouletteRoutesTest extends TestCase
         $this->actingAs($player)
             ->postJson('/royal-roulette/rounds/'.$roundId.'/predictions', [
                 'idempotency_key' => 'route-test-1',
+                'player_id' => 'forged-player-id',
                 'selections' => [
                     ['type' => 'number', 'value' => 7],
                     ['type' => 'color', 'value' => 'red'],
                 ],
             ])
             ->assertCreated();
+
+        $this->assertDatabaseHas('royal_roulette_predictions', [
+            'round_id' => $roundId,
+            'player_id' => (string) $player->id,
+        ]);
+        $this->assertDatabaseMissing('royal_roulette_predictions', [
+            'round_id' => $roundId,
+            'player_id' => 'forged-player-id',
+        ]);
 
         $this->actingAs($player)
             ->getJson('/royal-roulette/rounds/current')
@@ -91,6 +113,14 @@ final class RoyalRouletteRoutesTest extends TestCase
                     ],
                 ],
             ]);
+
+        $otherPlayer = $this->createUser('other-player');
+
+        $this->actingAs($otherPlayer)
+            ->getJson('/royal-roulette/rounds/current')
+            ->assertOk()
+            ->assertJsonPath('data.prediction_submitted', false)
+            ->assertJsonPath('data.prediction', null);
     }
 
     private function createUser(string $username): User
