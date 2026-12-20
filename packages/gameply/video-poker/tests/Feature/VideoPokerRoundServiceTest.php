@@ -30,6 +30,9 @@ final class VideoPokerRoundServiceTest extends TestCase
             'round_id' => $round->id,
             'event_type' => 'round.created',
         ]);
+        $this->assertDatabaseHas('video_poker_player_locks', [
+            'player_id' => 'player-1',
+        ]);
     }
 
     public function test_holding_one_jack_and_drawing_four_jacks_settles_four_of_a_kind(): void
@@ -140,6 +143,17 @@ final class VideoPokerRoundServiceTest extends TestCase
 
         $this->expectException(ModelNotFoundException::class);
         app(VideoPokerRoundService::class)->draw($round, 'player-2', [], 'foreign-draw', 1);
+    }
+
+    public function test_round_creation_is_limited_per_player_per_hour(): void
+    {
+        config()->set('video-poker.max_rounds_per_hour', 1);
+        $service = app(VideoPokerRoundService::class);
+        $round = $this->makeRound($this->deckWith([]));
+        $round->forceFill(['status' => 'settled'])->save();
+
+        $this->expectException(ValidationException::class);
+        $service->createRound('player-1');
     }
 
     public function test_player_cannot_open_another_round_before_drawing(): void
