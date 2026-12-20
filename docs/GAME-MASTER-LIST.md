@@ -16,7 +16,7 @@
 
 ## Category 2 — Card & strategy (11–20)
 11. Teen Patti — three-card Trail/Sequence/Color/Pair comparison with Showdown/Fold practice decisions. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
-12. Rummy Arena — 13-card draw/discard strategy, pure/impure sequences, sets, and deterministic opponent practice. Status: requirements specification ready; implementation not started.
+12. Rummy Arena — 13-card draw/discard strategy, pure/impure sequences, sets, and deterministic opponent practice. Status: requirements specification ready; initial standalone package, deck, group validator, bot strategy, state service and original UI in progress on feature branch.
 13. Solitaire Classic — single-player tableau and move validation.
 14. Speed Cards — timed matching and accuracy scoring.
 15. Memory Cards — pair matching with move/time scoring.
