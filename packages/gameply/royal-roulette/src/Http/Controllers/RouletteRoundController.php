@@ -15,6 +15,7 @@ final class RouletteRoundController
     public function store(RouletteRoundService $service): JsonResponse
     {
         Gate::authorize('royal-roulette.manage');
+
         $round = $service->createRound((int) config('royal-roulette.round_duration_seconds', 60));
         return response()->json(['data' => [
             'uuid' => $round->uuid, 'status' => $round->status,
@@ -26,7 +27,7 @@ final class RouletteRoundController
     {
         $round = RouletteRound::query()->latest('id')->first();
 
-        if (! $round) {
+        if ($round === null) {
             return response()->json(['data' => null]);
         }
 
@@ -60,6 +61,7 @@ final class RouletteRoundController
     public function resolve(RouletteRound $round, RouletteRoundService $service): JsonResponse
     {
         Gate::authorize('royal-roulette.manage');
+
         $resolved = $service->resolve($round);
         return response()->json(['data' => [
             'uuid' => $resolved->uuid, 'status' => $resolved->status,
@@ -77,11 +79,13 @@ final class RouletteRoundController
             'selections.*.type' => ['required', 'in:number,color,parity,range,dozen,column'],
             'selections.*.value' => ['required'],
         ]);
+
         $prediction = $service->submitPrediction(
             $round, (string) $request->user()->getAuthIdentifier(),
             $validated['idempotency_key'], $validated['selections'],
             (int) config('royal-roulette.max_selections_per_player', 12),
         );
+
         return response()->json(['data' => $prediction], 201);
     }
 }
