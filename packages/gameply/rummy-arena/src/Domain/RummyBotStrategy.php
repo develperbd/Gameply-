@@ -26,11 +26,15 @@ final class RummyBotStrategy
         return (hexdec(substr(hash('sha256', $seed.'|draw-source'), 0, 8)) % 2) === 0 ? 'stock' : 'discard';
     }
 
-    public static function chooseDiscard(array $hand, string $wildRank, string $seed): array
+    public static function chooseDiscard(array $hand, string $wildRank, string $seed, ?string $protectedCardId = null): array
     {
         $choices = [];
 
         foreach ($hand as $card) {
+            if ($card['id'] === $protectedCardId) {
+                continue;
+            }
+
             $candidate = array_values(array_filter(
                 $hand,
                 static fn (array $other): bool => $other['id'] !== $card['id'],
