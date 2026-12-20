@@ -26,6 +26,7 @@
             <directory>packages/gameply/keno-stars/tests</directory>
             <directory>packages/gameply/lucky-wheel/tests</directory>
             <directory>packages/gameply/teen-patti/tests</directory>
+            <directory>packages/gameply/rummy-arena/tests</directory>
         </testsuite>
     </testsuites>
     <source>
