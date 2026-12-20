@@ -19,6 +19,16 @@ final class VideoPokerRoundService
     public function createRound(string $playerId): VideoPokerRound
     {
         return DB::transaction(function () use ($playerId): VideoPokerRound {
+            DB::table('video_poker_player_locks')->insertOrIgnore([
+                'player_id' => $playerId,
+                'created_at' => now(),
+            ]);
+
+            DB::table('video_poker_player_locks')
+                ->where('player_id', $playerId)
+                ->lockForUpdate()
+                ->first();
+
             $roundsThisHour = VideoPokerRound::query()
                 ->where('player_id', $playerId)
                 ->where('created_at', '>=', now()->subHour())
