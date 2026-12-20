@@ -20,7 +20,8 @@
     "gameply/classic-blackjack": "@dev",
     "gameply/baccarat-royale": "@dev",
     "gameply/video-poker": "@dev",
-    "gameply/caribbean-poker": "@dev"
+    "gameply/caribbean-poker": "@dev",
+    "gameply/three-card-poker": "@dev"
   },
   "require-dev": {
     "fakerphp/faker": "^1.24",
