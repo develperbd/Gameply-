@@ -55,11 +55,15 @@ final class DragonTigerDomainTest extends TestCase
     {
         $this->assertTrue(DragonTigerPrediction::matches('dragon', 'dragon'));
         $this->assertFalse(DragonTigerPrediction::matches('tiger', 'dragon'));
-        $this->expectException(\\InvalidArgumentException::class);
-        DragonTigerPrediction::validate('draw');
         $this->assertSame(10, PracticeScorer::score('dragon', true));
         $this->assertSame(10, PracticeScorer::score('tiger', true));
         $this->assertSame(25, PracticeScorer::score('tie', true));
         $this->assertSame(0, PracticeScorer::score('tie', false));
+    }
+
+    public function test_invalid_prediction_is_rejected(): void
+    {
+        $this->expectException(\\InvalidArgumentException::class);
+        DragonTigerPrediction::validate('draw');
     }
 }
