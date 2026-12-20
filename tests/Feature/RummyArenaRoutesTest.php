@@ -117,6 +117,58 @@ final class RummyArenaRoutesTest extends TestCase
         ]);
     }
 
+    public function test_empty_stock_rebuilds_from_discard_cards_without_losing_the_top_card(): void
+    {
+        $player = $this->createUser();
+        $created = $this->actingAs($player)->postJson('/rummy-arena/rounds')->assertCreated();
+        $roundId = $created->json('data.id');
+        $round = RummyArenaRound::query()->findOrFail($roundId);
+        $recycledCards = array_slice($round->stock, 0, 5);
+
+        $round->forceFill([
+            'stock' => [],
+            'discard_pile' => $recycledCards,
+        ])->save();
+
+        $response = $this->actingAs($player)->postJson('/rummy-arena/rounds/'.$roundId.'/draw', [
+            'source' => 'stock',
+            'idempotency_key' => 'rummy-reshuffle-draw',
+            'state_version' => 1,
+        ])->assertOk();
+
+        $this->assertSame('player_discard', $response->json('data.status'));
+        $this->assertCount(14, $response->json('data.player_hand'));
+        $this->assertSame(3, $response->json('data.stock_count'));
+        $this->assertSame($recycledCards[4]['id'], $response->json('data.discard_pile.0.id'));
+        $this->assertContains(
+            $response->json('data.drawn_card_id'),
+            array_column(array_slice($recycledCards, 0, 4), 'id'),
+        );
+    }
+
+    public function test_round_resolves_as_draw_when_empty_stock_has_only_one_discard_card(): void
+    {
+        $player = $this->createUser();
+        $created = $this->actingAs($player)->postJson('/rummy-arena/rounds')->assertCreated();
+        $roundId = $created->json('data.id');
+        $round = RummyArenaRound::query()->findOrFail($roundId);
+        $round->forceFill(['stock' => []])->save();
+
+        $response = $this->actingAs($player)->postJson('/rummy-arena/rounds/'.$roundId.'/draw', [
+            'source' => 'stock',
+            'idempotency_key' => 'rummy-empty-stock-draw',
+            'state_version' => 1,
+        ])->assertOk()
+            ->assertJsonPath('data.status', 'resolved')
+            ->assertJsonPath('data.winner', 'draw')
+            ->assertJsonPath('data.score_awarded', 20)
+            ->assertJsonCount(13, 'data.player_hand')
+            ->assertJsonCount(13, 'data.opponent_hand');
+
+        $this->assertSame(64, strlen($response->json('data.nonce')));
+        $this->assertDatabaseCount('rummy_arena_moves', 0);
+    }
+
     public function test_player_cannot_immediately_discard_card_taken_from_open_discard(): void
     {
         $player = $this->createUser();
