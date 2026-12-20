@@ -73,7 +73,7 @@ final class PokerHandEvaluator
 
     private static function straightHigh(array $uniqueRanks): ?int
     {
-        if (5 !== count($uniqueRanks)) {
+        if (count($uniqueRanks) !== 5) {
             return null;
         }
 
@@ -82,7 +82,7 @@ final class PokerHandEvaluator
         }
 
         for ($index = 1; $index < 5; $index++) {
-            if ($uniqueRanks[$index - 1] - 1 !== $uniqueRanks[$index]) {
+            if ($uniqueRanks[$index] !== $uniqueRanks[$index - 1] - 1) {
                 return null;
             }
         }
