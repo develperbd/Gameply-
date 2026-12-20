@@ -113,14 +113,12 @@ final class BaccaratRoundService
 
             $shoe = $locked->shoe;
             $drawIndex = 0;
-            $playerCards = [
-                BaccaratShoe::draw($shoe, $drawIndex++),
-                BaccaratShoe::draw($shoe, $drawIndex++),
-            ];
-            $bankerCards = [
-                BaccaratShoe::draw($shoe, $drawIndex++),
-                BaccaratShoe::draw($shoe, $drawIndex++),
-            ];
+            $playerFirstCard = BaccaratShoe::draw($shoe, $drawIndex++);
+            $bankerFirstCard = BaccaratShoe::draw($shoe, $drawIndex++);
+            $playerSecondCard = BaccaratShoe::draw($shoe, $drawIndex++);
+            $bankerSecondCard = BaccaratShoe::draw($shoe, $drawIndex++);
+            $playerCards = [$playerFirstCard, $playerSecondCard];
+            $bankerCards = [$bankerFirstCard, $bankerSecondCard];
 
             $playerInitialTotal = BaccaratHandValue::total($playerCards);
             $bankerInitialTotal = BaccaratHandValue::total($bankerCards);
