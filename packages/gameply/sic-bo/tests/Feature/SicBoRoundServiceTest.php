@@ -71,6 +71,17 @@ final class SicBoRoundServiceTest extends TestCase
         $service->createRound('player-2');
     }
 
+    public function test_round_creation_respects_hourly_quota(): void
+    {
+        config()->set('sic-bo.max_rounds_per_hour', 1);
+        $service = app(SicBoRoundService::class);
+        $round = $service->createRound('player-1');
+        $round->forceFill(['status' => 'resolved'])->save();
+
+        $this->expectException(ValidationException::class);
+        $service->createRound('player-1');
+    }
+
     private function makeRound(array $dice): SicBoRound
     {
         $uuid = (string) Str::uuid();
