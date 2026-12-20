@@ -32,7 +32,7 @@ final class KenoStarsRoutesTest extends TestCase
         $this->actingAs($player)
             ->getJson('/keno-stars/probabilities')
             ->assertOk()
-            ->assertJsonPath('match_percentages.0', 22.718);
+            ->assertJsonPath('match_percentages.0', 22.718421);
     }
 
     public function test_disabled_module_hides_ui_and_api(): void
