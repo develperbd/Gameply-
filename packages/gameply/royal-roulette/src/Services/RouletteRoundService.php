@@ -63,10 +63,25 @@ final class RouletteRoundService
             if ($locked->status !== 'open' || now()->greaterThanOrEqualTo($locked->closes_at)) {
                 throw ValidationException::withMessages(['round' => 'This round is no longer accepting predictions.']);
             }
-            return RoulettePrediction::query()->firstOrCreate(
-                ['round_id' => $locked->getKey(), 'player_id' => $playerId, 'idempotency_key' => $idempotencyKey],
-                ['selections' => $normalized],
-            );
+            $existing = RoulettePrediction::query()
+                ->where('round_id', $locked->getKey())
+                ->where('player_id', $playerId)
+                ->first();
+
+            if ($existing) {
+                if ($existing->idempotency_key === $idempotencyKey && $existing->selections === $normalized) {
+                    return $existing;
+                }
+
+                throw ValidationException::withMessages(['prediction' => 'A prediction has already been submitted for this player and round.']);
+            }
+
+            return RoulettePrediction::query()->create([
+                'round_id' => $locked->getKey(),
+                'player_id' => $playerId,
+                'idempotency_key' => $idempotencyKey,
+                'selections' => $normalized,
+            ]);
         });
     }
 
