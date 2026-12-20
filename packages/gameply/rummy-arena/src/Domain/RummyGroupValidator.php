@@ -14,6 +14,10 @@ final class RummyGroupValidator
 
     public static function analyze(array $cards, string $wildRank): array
     {
+        if (in_array($wildRank, ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], true) === false) {
+            throw new InvalidArgumentException('Rummy wild rank is invalid.');
+        }
+
         if (count($cards) !== 13) {
             throw new InvalidArgumentException('A Rummy declaration must contain exactly thirteen cards.');
         }
@@ -50,6 +54,10 @@ final class RummyGroupValidator
 
     public static function potentialScore(array $cards, string $wildRank): int
     {
+        if (in_array($wildRank, ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'], true) === false) {
+            throw new InvalidArgumentException('Rummy wild rank is invalid.');
+        }
+
         if (count($cards) < 3 || count($cards) > 14) {
             throw new InvalidArgumentException('Rummy hand potential requires three to fourteen cards.');
         }
@@ -69,7 +77,7 @@ final class RummyGroupValidator
         $totalMask = (1 << count($cards)) - 1;
         $memo = [];
 
-        return self::bestScore(0, $totalMask, $byCard, $cards, $memo);
+        return self::bestScore(0, 0, $totalMask, $byCard, $cards, $memo);
     }
 
     private static function validateCards(array $cards): void
@@ -240,21 +248,37 @@ final class RummyGroupValidator
         return $memo[$key] = null;
     }
 
-    private static function bestScore(int $usedMask, int $totalMask, array $byCard, array $cards, array &$memo): int
-    {
-        if (array_key_exists($usedMask, $memo)) {
-            return $memo[$usedMask];
+    private static function bestScore(
+        int $processedMask,
+        int $groupedMask,
+        int $totalMask,
+        array $byCard,
+        array $cards,
+        array &$memo,
+    ): int {
+        if ($processedMask === $totalMask) {
+            return -self::deadwoodPenalty($groupedMask, $totalMask, $cards);
         }
 
-        $score = -self::deadwoodPenalty($usedMask, $totalMask, $cards);
-        $first = self::firstUnsetBit($usedMask, $totalMask);
+        $key = $processedMask.':'.$groupedMask;
 
-        if ($first === null) {
-            return $memo[$usedMask] = 0;
+        if (array_key_exists($key, $memo)) {
+            return $memo[$key];
         }
+
+        $first = self::firstUnsetBit($processedMask, $totalMask);
+        $bit = 1 << $first;
+        $score = self::bestScore(
+            $processedMask | $bit,
+            $groupedMask,
+            $totalMask,
+            $byCard,
+            $cards,
+            $memo,
+        );
 
         foreach ($byCard[$first] ?? [] as $group) {
-            if (($group['mask'] & $usedMask) !== 0) {
+            if (($group['mask'] & $processedMask) !== 0) {
                 continue;
             }
 
@@ -266,7 +290,8 @@ final class RummyGroupValidator
             };
             $groupScore = ($group['card_count'] * 100) + $bonus;
             $score = max($score, $groupScore + self::bestScore(
-                $usedMask | $group['mask'],
+                $processedMask | $group['mask'],
+                $groupedMask | $group['mask'],
                 $totalMask,
                 $byCard,
                 $cards,
@@ -274,7 +299,7 @@ final class RummyGroupValidator
             ));
         }
 
-        return $memo[$usedMask] = $score;
+        return $memo[$key] = $score;
     }
 
     private static function deadwoodPenalty(int $usedMask, int $totalMask, array $cards): int
