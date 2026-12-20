@@ -17,6 +17,7 @@ final class RouletteRoundController
         Gate::authorize('royal-roulette.manage');
 
         $round = $service->createRound((int) config('royal-roulette.round_duration_seconds', 60));
+
         return response()->json(['data' => [
             'uuid' => $round->uuid, 'status' => $round->status,
             'commitment' => $round->commitment, 'opens_at' => $round->opens_at, 'closes_at' => $round->closes_at,
@@ -63,6 +64,7 @@ final class RouletteRoundController
         Gate::authorize('royal-roulette.manage');
 
         $resolved = $service->resolve($round);
+
         return response()->json(['data' => [
             'uuid' => $resolved->uuid, 'status' => $resolved->status,
             'result' => $resolved->result, 'revealed_seed' => $resolved->secret_seed,
