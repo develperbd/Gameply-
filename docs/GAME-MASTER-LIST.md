@@ -6,8 +6,8 @@
 01. Royal Roulette — custom wheel, betting-free practice selections, probability display, and result history. Status: implemented and merged; CI and standalone install/rollback passed. Manual QA and security review remain before production.
 02. Classic Blackjack — player/dealer turns, configurable rules, and hand evaluation. Status: implemented and merged; CI and clean-host install/rollback passed. Manual QA and security review remain before production.
 03. Baccarat Royale — Player/Banker/Tie practice rounds and transparent card resolution. Status: implemented and merged; CI and clean-host install/rollback passed. Manual QA and security review remain before production.
-04. Video Poker — five-card draw, hand ranking, and strategy feedback. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production. Status: specification approved; standalone module implementation in progress.
-05. Caribbean Poker — custom table flow and hand evaluation in non-cash mode.
+04. Video Poker — five-card draw, hand ranking, and strategy feedback. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
+05. Caribbean Poker — five-card dealer comparison, qualification rules, decision training, and non-cash practice scoring. Status: specification ready; implementation not started.
 06. Three Card Poker — three-card ranking and round resolution.
 07. Sic Bo — three-dice combinations and probability learning.
 08. Dragon Tiger — two-card comparison and round history.
