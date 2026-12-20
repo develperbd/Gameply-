@@ -4,7 +4,7 @@ Royal Roulette is an original European single-zero roulette practice module for 
 
 ## Package status
 
-This is an initial backend implementation, **not yet a complete playable game or marketplace-ready release**. A custom responsive wheel/table interface, scheduled round orchestration, comprehensive automated tests, clean-host package tests, and full security review remain required.
+This is an early integrated implementation with a responsive custom wheel interface, server-authoritative rounds, prediction validation, and initial automated regression coverage. It is **not yet a production-ready or marketplace-ready release**. Scheduled round orchestration, expanded security tests, clean-host package tests, and complete manual QA remain required.
 
 ## Install
 
@@ -18,10 +18,12 @@ Add a Composer path repository pointing to packages/gameply/royal-roulette, then
 
 ## Authorization
 
-The host application must define the manage-royal-roulette-rounds Laravel Gate ability for creating and resolving rounds. Player endpoints use authenticated middleware. Player identity is taken from the authenticated principal, never from request input.
+The Gameply host permission seeder creates royal-roulette.manage for the Super Administrator. Other Laravel hosts must define the royal-roulette.manage Gate ability. Player endpoints use authenticated middleware. Player identity is taken from the authenticated principal, never from request input. Player endpoints use authenticated middleware. Player identity is taken from the authenticated principal, never from request input.
 
 ## Endpoints
 
+- GET /royal-roulette — responsive player interface.
+- GET /royal-roulette/rounds/current — current/latest round state.
 - POST /royal-roulette/rounds — manager creates a round.
 - GET /royal-roulette/rounds/{round} — view round state; result and seed are withheld until resolved.
 - POST /royal-roulette/rounds/{round}/predictions — authenticated player submits predictions.
@@ -33,4 +35,4 @@ The result is generated server-side with PHP random_int(0, 36). A SHA-256 commit
 
 ## Remaining release gates
 
-A production release still needs a polished custom UI, automated unit/feature/security tests, scheduled round orchestration, rate limiting, clean-host installation tests, migration/rollback verification, accessibility review, and a full security review. Do not enable this package in production until those gates pass.
+A production release still needs scheduled round orchestration, expanded HTTP authorization/IDOR/concurrency tests, clean-host installation tests, migration/rollback verification, browser accessibility review, and a full security review. The included UI and initial tests have not yet been executed in CI in this work session. Do not enable this package in production until those gates pass.
