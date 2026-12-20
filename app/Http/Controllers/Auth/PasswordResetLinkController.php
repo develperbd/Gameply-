@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 
-final class PasswordResetLinkController 
+final class PasswordResetLinkController
 {
     public function create(): View
     {
