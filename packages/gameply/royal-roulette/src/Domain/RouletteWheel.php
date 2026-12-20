@@ -34,6 +34,7 @@ final class RouletteWheel
     public static function assertNumber(int $number): void
     {
         if ($number < 0 || $number > 36) {
+
             throw new \InvalidArgumentException('Roulette number must be between 0 and 36.');
         }
     }
