@@ -29,6 +29,7 @@ final class RouletteRoundController
         $round = RouletteRound::query()->latest('id')->first();
 
         if ($round === null) {
+
             return response()->json(['data' => null]);
         }
 
