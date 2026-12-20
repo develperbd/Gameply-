@@ -22,7 +22,7 @@ final class RouletteRoundController
         ]], 201);
     }
 
-    public function current(): JsonResponse
+    public function current(Request $request): JsonResponse
     {
         $round = RouletteRound::query()->latest('id')->first();
 
@@ -30,8 +30,13 @@ final class RouletteRoundController
             return response()->json(['data' => null]);
         }
 
+        $hasPrediction = $round->predictions()
+            ->where('player_id', (string) $request->user()->getAuthIdentifier())
+            ->exists();
+
         return response()->json(['data' => [
             'id' => $round->getKey(),
+            'prediction_submitted' => $hasPrediction,
             'uuid' => $round->uuid,
             'status' => $round->status,
             'commitment' => $round->commitment,
