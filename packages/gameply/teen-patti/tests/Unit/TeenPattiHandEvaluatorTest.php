@@ -81,8 +81,16 @@ final class TeenPattiHandEvaluatorTest extends TestCase
 
     public function test_suits_never_break_an_equal_rank_tie(): void
     {
-        $clubs = TeenPattiHandEvaluator::evaluate($this->hand(['A', '9', '4'], 'clubs'));
-        $spades = TeenPattiHandEvaluator::evaluate($this->hand(['A', '9', '4'], 'spades'));
+        $clubs = TeenPattiHandEvaluator::evaluate([
+            ['rank' => 'A', 'suit' => 'clubs'],
+            ['rank' => '9', 'suit' => 'diamonds'],
+            ['rank' => '4', 'suit' => 'hearts'],
+        ]);
+        $spades = TeenPattiHandEvaluator::evaluate([
+            ['rank' => 'A', 'suit' => 'spades'],
+            ['rank' => '9', 'suit' => 'clubs'],
+            ['rank' => '4', 'suit' => 'diamonds'],
+        ]);
         $this->assertSame('tie', TeenPattiComparison::winner($clubs, $spades));
     }
 
