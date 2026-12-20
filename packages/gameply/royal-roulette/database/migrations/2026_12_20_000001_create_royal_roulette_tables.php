@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('uuid')->unique();
             $table->string('status', 20)->index();
             $table->char('commitment', 64);
-            $table->string('secret_seed', 64);
+            $table->text('secret_seed');
             $table->unsignedTinyInteger('result');
             $table->timestamp('opens_at');
             $table->timestamp('closes_at')->index();
@@ -30,6 +30,7 @@ return new class extends Migration
             $table->json('selections');
             $table->json('outcomes')->nullable();
             $table->timestamps();
+            $table->unique(['round_id', 'player_id'], 'rr_one_prediction_per_player_unique');
             $table->unique(['round_id', 'player_id', 'idempotency_key'], 'rr_prediction_idempotency_unique');
             $table->index(['round_id', 'player_id']);
         });
