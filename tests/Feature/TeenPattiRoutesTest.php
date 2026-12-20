@@ -92,6 +92,26 @@ final class TeenPattiRoutesTest extends TestCase
         $this->assertStringNotContainsString('dealer_cards', (string) $event->metadata);
     }
 
+    public function test_hourly_round_quota_is_enforced_after_completed_rounds(): void
+    {
+        config()->set('teen-patti.max_rounds_per_hour', 1);
+        $player = $this->createUser();
+        $roundId = $this->actingAs($player)->postJson('/teen-patti/rounds')->assertCreated()->json('data.id');
+
+        $this->actingAs($player)->postJson('/teen-patti/rounds/'.$roundId.'/decision', [
+            'decision' => 'showdown',
+            'idempotency_key' => 'quota-round-decision',
+            'state_version' => 1,
+        ])->assertOk();
+
+        $this->actingAs($player)
+            ->postJson('/teen-patti/rounds')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('round');
+
+        $this->assertDatabaseCount('teen_patti_rounds', 1);
+    }
+
     public function test_showdown_resolves_and_reveals_dealer_hand_and_verification_payload(): void
     {
         $player = $this->createUser();
