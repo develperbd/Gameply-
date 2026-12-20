@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\View\View;
 
-final class NewPasswordController 
+final class NewPasswordController
 {
     public function create(Request $request): View
     {
