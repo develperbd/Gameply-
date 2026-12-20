@@ -20,6 +20,13 @@ final class RummyGroupValidatorTest extends TestCase
         $this->assertCount(108, array_unique($identities));
         $this->assertCount(4, array_filter($deck, static fn (array $card): bool => $card['kind'] === 'joker'));
         $this->assertCount(104, array_filter($deck, static fn (array $card): bool => $card['kind'] === 'card'));
+
+        $reshuffled = RummyDeck::shuffle(array_slice($deck, 0, 30));
+        $this->assertCount(30, $reshuffled);
+        $this->assertEqualsCanonicalizing(
+            array_map(RummyDeck::identity(...), array_slice($deck, 0, 30)),
+            array_map(RummyDeck::identity(...), $reshuffled),
+        );
     }
 
     public function test_commitment_is_deterministic_and_changes_when_deck_order_changes(): void
@@ -32,6 +39,31 @@ final class RummyGroupValidatorTest extends TestCase
         $this->assertSame($commitment, RummyDeck::commitment('rummy-round', 'nonce-value', $deck, $wild, $discard));
         $this->assertNotSame($commitment, RummyDeck::commitment('rummy-round', 'nonce-value', array_reverse($deck), $wild, $discard));
         $this->assertSame(64, strlen($commitment));
+    }
+
+    public function test_ace_low_and_ace_high_pure_sequences_are_valid(): void
+    {
+        $cards = [
+            $this->card('a-clubs', 'A', 'clubs'),
+            $this->card('2-clubs', '2', 'clubs'),
+            $this->card('3-clubs', '3', 'clubs'),
+            $this->card('q-hearts', 'Q', 'hearts'),
+            $this->card('k-hearts', 'K', 'hearts'),
+            $this->card('a-hearts', 'A', 'hearts'),
+            $this->card('7c', '7', 'clubs'),
+            $this->card('7d', '7', 'diamonds'),
+            $this->card('7s', '7', 'spades'),
+            $this->card('9c', '9', 'clubs'),
+            $this->card('9d', '9', 'diamonds'),
+            $this->card('9h', '9', 'hearts'),
+            $this->card('9s', '9', 'spades'),
+        ];
+
+        $result = RummyGroupValidator::analyze($cards, 'J');
+
+        $this->assertTrue($result['valid']);
+        $this->assertSame(2, $result['pure_sequences']);
+        $this->assertSame(2, $result['sequences']);
     }
 
     public function test_valid_declaration_requires_two_sequences_and_at_least_one_pure_sequence(): void
