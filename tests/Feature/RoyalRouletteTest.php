@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Gameply\RoyalRoulette\Domain\RouletteWheel;
-use Gameply\RoyalRoulette\Models\RouletteRound;
 use Gameply\RoyalRoulette\Services\RouletteRoundService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
