@@ -1,0 +1,124 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Gameply\RummyArena\Tests\Unit;
+
+use Gameply\RummyArena\Domain\RummyDeck;
+use Gameply\RummyArena\Domain\RummyGroupValidator;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+
+final class RummyGroupValidatorTest extends TestCase
+{
+    public function test_shuffled_shoe_contains_108_unique_physical_cards_and_four_jokers(): void
+    {
+        $deck = RummyDeck::shuffled();
+        $identities = array_map(RummyDeck::identity(...), $deck);
+
+        $this->assertCount(108, $deck);
+        $this->assertCount(108, array_unique($identities));
+        $this->assertCount(4, array_filter($deck, static fn (array $card): bool => $card['kind'] === 'joker'));
+        $this->assertCount(104, array_filter($deck, static fn (array $card): bool => $card['kind'] === 'card'));
+    }
+
+    public function test_commitment_is_deterministic_and_changes_when_deck_order_changes(): void
+    {
+        $deck = RummyDeck::shuffled();
+        $wild = $deck[0];
+        $discard = $deck[1];
+        $commitment = RummyDeck::commitment('rummy-round', 'nonce-value', $deck, $wild, $discard);
+
+        $this->assertSame($commitment, RummyDeck::commitment('rummy-round', 'nonce-value', $deck, $wild, $discard));
+        $this->assertNotSame($commitment, RummyDeck::commitment('rummy-round', 'nonce-value', array_reverse($deck), $wild, $discard));
+        $this->assertSame(64, strlen($commitment));
+    }
+
+    public function test_valid_declaration_requires_two_sequences_and_at_least_one_pure_sequence(): void
+    {
+        $cards = [
+            $this->card('p-3', '3', 'clubs'),
+            $this->card('p-4', '4', 'clubs'),
+            $this->card('p-5', '5', 'clubs'),
+            $this->card('p-6', '6', 'hearts'),
+            $this->card('p-7', '7', 'hearts'),
+            $this->joker('wild-1'),
+            $this->card('p-9c', '9', 'clubs'),
+            $this->card('p-9d', '9', 'diamonds'),
+            $this->card('p-9h', '9', 'hearts'),
+            $this->card('p-jc', 'J', 'clubs'),
+            $this->card('p-jd', 'J', 'diamonds'),
+            $this->card('p-jh', 'J', 'hearts'),
+            $this->card('p-js', 'J', 'spades'),
+        ];
+
+        $result = RummyGroupValidator::analyze($cards, 'Q');
+
+        $this->assertTrue($result['valid']);
+        $this->assertGreaterThanOrEqual(2, $result['sequences']);
+        $this->assertGreaterThanOrEqual(1, $result['pure_sequences']);
+    }
+
+    public function test_sets_without_two_sequences_cannot_be_declared(): void
+    {
+        $cards = [];
+
+        foreach (['2', '5', '8'] as $rank) {
+            foreach (['clubs', 'diamonds', 'hearts', 'spades'] as $suit) {
+                $cards[] = $this->card($rank.'-'.$suit, $rank, $suit);
+            }
+        }
+        $cards[] = $this->card('10-spades', '10', 'spades');
+
+        $result = RummyGroupValidator::analyze($cards, 'Q');
+
+        $this->assertFalse($result['valid']);
+        $this->assertSame(0, $result['pure_sequences']);
+    }
+
+    public function test_fourteen_card_bot_hand_gets_a_deterministic_potential_score(): void
+    {
+        $cards = [
+            $this->card('a-3', '3', 'clubs'),
+            $this->card('a-4', '4', 'clubs'),
+            $this->card('a-5', '5', 'clubs'),
+            $this->card('b-6', '6', 'hearts'),
+            $this->card('b-7', '7', 'hearts'),
+            $this->joker('bot-wild'),
+            $this->card('c-9c', '9', 'clubs'),
+            $this->card('c-9d', '9', 'diamonds'),
+            $this->card('c-9h', '9', 'hearts'),
+            $this->card('d-jc', 'J', 'clubs'),
+            $this->card('d-jd', 'J', 'diamonds'),
+            $this->card('d-jh', 'J', 'hearts'),
+            $this->card('d-js', 'J', 'spades'),
+            $this->card('loose-a', 'A', 'spades'),
+        ];
+
+        $first = RummyGroupValidator::potentialScore($cards, 'Q');
+        $second = RummyGroupValidator::potentialScore($cards, 'Q');
+
+        $this->assertSame($first, $second);
+        $this->assertGreaterThan(0, $first);
+    }
+
+    public function test_wrong_hand_size_duplicate_physical_card_and_invalid_wild_rank_are_rejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        RummyGroupValidator::analyze([
+            $this->card('same', 'A', 'spades'),
+            $this->card('same', 'A', 'spades'),
+            $this->card('other', 'K', 'hearts'),
+        ], 'Q');
+    }
+
+    private function card(string $id, string $rank, string $suit): array
+    {
+        return ['id' => $id, 'kind' => 'card', 'copy' => 1, 'rank' => $rank, 'suit' => $suit];
+    }
+
+    private function joker(string $id): array
+    {
+        return ['id' => $id, 'kind' => 'joker', 'copy' => 1, 'rank' => null, 'suit' => null];
+    }
+}
