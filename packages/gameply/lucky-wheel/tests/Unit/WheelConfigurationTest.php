@@ -60,6 +60,17 @@ final class WheelConfigurationTest extends TestCase
             $segment['weight'] = 100000;
         }
         unset($segment);
+        for ($index = 9; $index <= 11; $index++) {
+            $segments[] = [
+                'segment_key' => 'segment-'.$index,
+                'label' => 'Segment '.$index,
+                'weight' => 100000,
+                'practice_score' => 10,
+                'color' => '#12345'.dechex($index),
+                'sort_order' => $index,
+                'is_active' => true,
+            ];
+        }
 
         $this->expectException(InvalidArgumentException::class);
         WheelConfiguration::canonicalize($segments);
