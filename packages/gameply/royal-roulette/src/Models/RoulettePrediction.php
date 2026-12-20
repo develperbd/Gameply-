@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class RoulettePrediction extends Model
 {
     protected $table = 'royal_roulette_predictions';
+
     protected $guarded = ['id'];
 
     protected function casts(): array
