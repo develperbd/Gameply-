@@ -25,7 +25,7 @@
         <p class="subtle">At least 12 characters, including letters and numbers.</p>
         <label for="password_confirmation">Confirm password</label>
         <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="12" required>
-        <label class="remember"><input type="checkbox" name="terms" value="1" required> I agree to the platform terms.</label>
+        <label class="remember"><input type="checkbox" name="terms" value="1" required> I agree to the <a href="{{ route('terms') }}">Terms of use</a> and have read the <a href="{{ route('privacy') }}">Privacy notice</a>.</label>
         <button class="button" type="submit">Create player account</button>
     </form>
     <div class="links"><span class="subtle">Already registered?</span><a href="{{ route('login') }}">Sign in</a></div>
