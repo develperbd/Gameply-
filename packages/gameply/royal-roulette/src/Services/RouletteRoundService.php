@@ -16,6 +16,7 @@ final class RouletteRoundService
     public function createRound(int $durationSeconds = 60): RouletteRound
     {
         if ($durationSeconds < 10 || $durationSeconds > 3600) {
+
             throw ValidationException::withMessages(['duration' => 'Round duration must be between 10 and 3600 seconds.']);
         }
 
@@ -34,9 +35,11 @@ final class RouletteRoundService
     public function submitPrediction(RouletteRound $round, string $playerId, string $idempotencyKey, array $selections, int $maximumSelections = 12): RoulettePrediction
     {
         if ($round->status !== 'open' || now()->greaterThanOrEqualTo($round->closes_at)) {
+
             throw ValidationException::withMessages(['round' => 'This round is no longer accepting predictions.']);
         }
         if (count($selections) < 1 || count($selections) > $maximumSelections) {
+
             throw ValidationException::withMessages(['selections' => 'Selection count is outside the allowed range.']);
         }
 
@@ -53,6 +56,7 @@ final class RouletteRoundService
                 default => false,
             };
             if ($valid === false) {
+
                 throw ValidationException::withMessages(['selections' => 'One or more selections are invalid.']);
             }
             $normalized[] = ['type' => $type, 'value' => in_array($type, ['number', 'dozen', 'column'], true) ? (int) $value : $value];
@@ -61,6 +65,7 @@ final class RouletteRoundService
         return DB::transaction(function () use ($round, $playerId, $idempotencyKey, $normalized): RoulettePrediction {
             $locked = RouletteRound::query()->lockForUpdate()->findOrFail($round->getKey());
             if ($locked->status !== 'open' || now()->greaterThanOrEqualTo($locked->closes_at)) {
+
                 throw ValidationException::withMessages(['round' => 'This round is no longer accepting predictions.']);
             }
             $existing = RoulettePrediction::query()
@@ -70,9 +75,11 @@ final class RouletteRoundService
 
             if ($existing) {
                 if ($existing->idempotency_key === $idempotencyKey && $existing->selections === $normalized) {
+                    
                     return $existing;
                 }
 
+                
                 throw ValidationException::withMessages(['prediction' => 'A prediction has already been submitted for this player and round.']);
             }
 
@@ -90,9 +97,11 @@ final class RouletteRoundService
         return DB::transaction(function () use ($round): RouletteRound {
             $locked = RouletteRound::query()->lockForUpdate()->findOrFail($round->getKey());
             if ($locked->status === 'resolved') {
+
                 return $locked;
             }
             if ($locked->status !== 'open' || now()->lessThan($locked->closes_at)) {
+
                 throw ValidationException::withMessages(['round' => 'The round cannot be resolved yet.']);
             }
 
