@@ -416,3 +416,35 @@ jobs:
           php artisan migrate:rollback --step=1 --force
           php artisan migrate --force
           php artisan route:list --path=lucky-wheel
+
+
+  teen-patti-standalone:
+    name: Teen Patti standalone Laravel host
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, tokenizer, xml, ctype, curl
+          coverage: none
+
+      - name: Create clean Laravel 13 host
+        run: composer create-project laravel/laravel:^13.0 "${RUNNER_TEMP}/teen-patti-host" --no-interaction --prefer-dist
+
+      - name: Install Teen Patti without Gameply Core
+        working-directory: ${{ runner.temp }}/teen-patti-host
+        run: |
+          composer config repositories.gameply '{"type":"path","url":"${{ github.workspace }}/packages/gameply/teen-patti","options":{"symlink":false}}'
+          composer require gameply/teen-patti:@dev --no-interaction --prefer-dist
+
+      - name: Verify standalone migrations and routes
+        working-directory: ${{ runner.temp }}/teen-patti-host
+        run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
+          php artisan migrate --force
+          php artisan route:list --path=teen-patti
