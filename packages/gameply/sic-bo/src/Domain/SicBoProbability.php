@@ -40,7 +40,7 @@ final class SicBoProbability
         return match ($type) {
             'big' => 105,
             'small' => 105,
-            'exact_total' => self::SUM_COUNTS[$value] ?? 0,
+            'exact_total' => $value !== null && $value >= 4 && $value <= 17 ? (self::SUM_COUNTS[$value] ?? 0) : 0,
             'any_triple' => 6,
             'specific_triple' => $value !== null && $value >= 1 && $value <= 6 ? 1 : 0,
             'specific_pair' => $value !== null && $value >= 1 && $value <= 6 ? 15 : 0,
