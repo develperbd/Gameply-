@@ -79,7 +79,6 @@ final class RouletteRoundService
                     return $existing;
                 }
 
-
                 throw ValidationException::withMessages(['prediction' => 'A prediction has already been submitted for this player and round.']);
             }
 
