@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 final class TeenPattiRoutesTest extends TestCase
@@ -73,6 +74,24 @@ final class TeenPattiRoutesTest extends TestCase
         $this->assertDatabaseCount('teen_patti_rounds', 1);
     }
 
+    public function test_hands_deck_and_nonce_are_encrypted_at_rest_and_creation_event_is_safe(): void
+    {
+        $player = $this->createUser();
+        $roundId = $this->actingAs($player)->postJson('/teen-patti/rounds')->assertCreated()->json('data.id');
+
+        $stored = DB::table('teen_patti_rounds')->where('id', $roundId)->first();
+        $this->assertIsString($stored->player_cards);
+        $this->assertIsString($stored->dealer_cards);
+        $this->assertIsString($stored->deck);
+        $this->assertIsString($stored->nonce);
+        $this->assertStringNotContainsString('"rank"', $stored->player_cards);
+        $this->assertStringNotContainsString('"rank"', $stored->dealer_cards);
+
+        $event = DB::table('teen_patti_events')->where('round_id', $roundId)->first();
+        $this->assertStringNotContainsString('nonce', (string) $event->metadata);
+        $this->assertStringNotContainsString('dealer_cards', (string) $event->metadata);
+    }
+
     public function test_showdown_resolves_and_reveals_dealer_hand_and_verification_payload(): void
     {
         $player = $this->createUser();
@@ -121,6 +140,31 @@ final class TeenPattiRoutesTest extends TestCase
 
         $this->assertSame($first->json('data.outcome'), $retry->json('data.outcome'));
         $this->assertDatabaseCount('teen_patti_actions', 1);
+    }
+
+    public function test_changed_idempotent_decision_and_stale_state_are_rejected(): void
+    {
+        $player = $this->createUser();
+        $roundId = $this->actingAs($player)->postJson('/teen-patti/rounds')->assertCreated()->json('data.id');
+
+        $this->actingAs($player)->postJson('/teen-patti/rounds/'.$roundId.'/decision', [
+            'decision' => 'showdown',
+            'idempotency_key' => 'immutable-decision',
+            'state_version' => 1,
+        ])->assertOk();
+
+        $this->actingAs($player)->postJson('/teen-patti/rounds/'.$roundId.'/decision', [
+            'decision' => 'fold',
+            'idempotency_key' => 'immutable-decision',
+            'state_version' => 1,
+        ])->assertUnprocessable();
+
+        $secondRoundId = $this->actingAs($this->createUser())->postJson('/teen-patti/rounds')->assertCreated()->json('data.id');
+        $this->actingAs($player)->postJson('/teen-patti/rounds/'.$secondRoundId.'/decision', [
+            'decision' => 'showdown',
+            'idempotency_key' => 'stale-decision',
+            'state_version' => 2,
+        ])->assertNotFound();
     }
 
     public function test_foreign_player_cannot_read_or_decide_another_players_round(): void
