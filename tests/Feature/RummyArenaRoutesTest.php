@@ -60,6 +60,19 @@ final class RummyArenaRoutesTest extends TestCase
         $this->assertCount(1, $response->json('data.discard_pile'));
     }
 
+    public function test_player_cannot_open_a_second_round_while_one_is_active(): void
+    {
+        $player = $this->createUser();
+        $this->actingAs($player)->postJson('/rummy-arena/rounds')->assertCreated();
+
+        $this->actingAs($player)
+            ->postJson('/rummy-arena/rounds')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('round');
+
+        $this->assertDatabaseCount('rummy_arena_rounds', 1);
+    }
+
     public function test_draw_is_idempotent_and_moves_player_to_discard_state(): void
     {
         $player = $this->createUser();
