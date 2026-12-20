@@ -23,7 +23,8 @@ final class TeenPattiHandEvaluator
         $suits = [];
 
         foreach ($cards as $card) {
-            if (in_array($card['rank'] ?? null, self::RANKS, true) === false
+            if (is_array($card) === false
+                || in_array($card['rank'] ?? null, self::RANKS, true) === false
                 || in_array($card['suit'] ?? null, self::SUITS, true) === false) {
                 throw new InvalidArgumentException('Teen Patti hand contains an invalid card.');
             }
