@@ -18,9 +18,7 @@ use InvalidArgumentException;
 
 final class LuckyWheelSpinService
 {
-    public function __construct(private readonly RandomIntegerGenerator $random)
-    {
-    }
+    public function __construct(private readonly RandomIntegerGenerator $random) {}
 
     public function createSpin(string $playerId): LuckyWheelSpin
     {
