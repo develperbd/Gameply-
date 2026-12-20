@@ -77,6 +77,10 @@ final class RummyArenaRoutesTest extends TestCase
         $this->assertCount(14, $first->json('data.player_hand'));
         $this->assertSame($first->json('data.player_hand'), $retry->json('data.player_hand'));
         $this->assertDatabaseCount('rummy_arena_moves', 1);
+        $storedMove = DB::table('rummy_arena_moves')->first();
+        $drawnCardId = $first->json('data.drawn_card_id');
+        $this->assertIsString($storedMove->card_id);
+        $this->assertNotSame($drawnCardId, $storedMove->card_id);
     }
 
     public function test_player_cannot_immediately_discard_card_taken_from_open_discard(): void
