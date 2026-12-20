@@ -66,6 +66,15 @@ final class DragonTigerRoundServiceTest extends TestCase
         $service->predict($round, 'player-1', 'tiger', 'second', 1);
     }
 
+    public function test_second_active_round_is_rejected(): void
+    {
+        $service = app(DragonTigerRoundService::class);
+        $service->createRound('player-3');
+
+        $this->expectException(ValidationException::class);
+        $service->createRound('player-3');
+    }
+
     public function test_hourly_round_quota_is_enforced(): void
     {
         config()->set('dragon-tiger.max_rounds_per_hour', 1);
@@ -79,9 +88,10 @@ final class DragonTigerRoundServiceTest extends TestCase
 
     private function makeRound(string $dragonRank, string $tigerRank): DragonTigerRound
     {
-        $deck = CardDeck::shuffled();
         $dragonCard = ['rank' => $dragonRank, 'suit' => 'clubs'];
         $tigerCard = ['rank' => $tigerRank, 'suit' => 'hearts'];
+        $remaining = array_values(array_filter(CardDeck::shuffled(), static fn (array $card): bool => $card !== $dragonCard && $card !== $tigerCard));
+        $deck = array_merge([$dragonCard, $tigerCard], $remaining);
         $uuid = (string) Str::uuid();
         $nonce = bin2hex(random_bytes(32));
 
