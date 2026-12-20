@@ -51,6 +51,23 @@ final class TeenPattiHandEvaluatorTest extends TestCase
         $this->assertSame('player', TeenPattiComparison::winner($a23, $kqj));
     }
 
+    public function test_no_invalid_ace_wraparound_sequence_is_accepted(): void
+    {
+        $invalidWrap = TeenPattiHandEvaluator::evaluate($this->hand(['A', 'K', '2']));
+        $this->assertSame('high_card', $invalidWrap['category']);
+    }
+
+    public function test_pair_rank_beats_kicker_and_trail_beats_pure_sequence(): void
+    {
+        $strongPair = TeenPattiHandEvaluator::evaluate($this->hand(['K', 'K', '2']));
+        $weakPair = TeenPattiHandEvaluator::evaluate($this->hand(['Q', 'Q', 'A']));
+        $this->assertSame('player', TeenPattiComparison::winner($strongPair, $weakPair));
+
+        $trail = TeenPattiHandEvaluator::evaluate($this->hand(['2', '2', '2']));
+        $pureSequence = TeenPattiHandEvaluator::evaluate($this->hand(['A', 'K', 'Q'], 'spades'));
+        $this->assertSame('player', TeenPattiComparison::winner($trail, $pureSequence));
+    }
+
     public function test_pair_kicker_and_high_card_tie_breakers_are_lexicographic(): void
     {
         $pairWithAce = TeenPattiHandEvaluator::evaluate($this->hand(['Q', 'Q', 'A']));
@@ -75,6 +92,16 @@ final class TeenPattiHandEvaluatorTest extends TestCase
         TeenPattiHandEvaluator::evaluate([
             ['rank' => 'A', 'suit' => 'spades'],
             ['rank' => 'A', 'suit' => 'spades'],
+            ['rank' => 'K', 'suit' => 'hearts'],
+        ]);
+    }
+
+    public function test_malformed_card_shape_is_rejected(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        TeenPattiHandEvaluator::evaluate([
+            ['rank' => 'A', 'suit' => 'spades'],
+            'not-a-card',
             ['rank' => 'K', 'suit' => 'hearts'],
         ]);
     }
