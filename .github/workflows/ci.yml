@@ -384,3 +384,35 @@ jobs:
           php artisan migrate:rollback --step=1 --force
           php artisan migrate --force
           php artisan route:list --path=keno-stars
+
+
+  lucky-wheel-standalone:
+    name: Lucky Wheel standalone Laravel host
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, sqlite3, tokenizer, xml, ctype, curl
+          coverage: none
+
+      - name: Create clean Laravel 13 host
+        run: composer create-project laravel/laravel:^13.0 "${RUNNER_TEMP}/lucky-wheel-host" --no-interaction --prefer-dist
+
+      - name: Install Lucky Wheel without Gameply Core
+        working-directory: ${{ runner.temp }}/lucky-wheel-host
+        run: |
+          composer config repositories.gameply '{"type":"path","url":"${{ github.workspace }}/packages/gameply/lucky-wheel","options":{"symlink":false}}'
+          composer require gameply/lucky-wheel:@dev --no-interaction --prefer-dist
+
+      - name: Verify standalone migrations and routes
+        working-directory: ${{ runner.temp }}/lucky-wheel-host
+        run: |
+          php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
+          php artisan migrate --force
+          php artisan route:list --path=lucky-wheel
