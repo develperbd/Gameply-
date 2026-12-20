@@ -35,6 +35,7 @@ A modular Laravel platform for 100 original games and independently distributabl
 - [Keno Stars specification](docs/games/09-KENO-STARS-SPEC.md)
 - [Lucky Wheel specification](docs/games/10-LUCKY-WHEEL-SPEC.md)
 - [Teen Patti specification](docs/games/11-TEEN-PATTI-SPEC.md)
+- [Rummy Arena specification](docs/games/12-RUMMY-ARENA-SPEC.md)
 
 ## Delivery status
 
