@@ -113,6 +113,26 @@ final class VideoPokerRoutesTest extends TestCase
         ]);
     }
 
+
+    public function test_player_can_discard_all_cards(): void
+    {
+        $player = $this->createUser();
+        $roundResponse = $this->actingAs($player)
+            ->postJson('/video-poker/rounds')
+            ->assertCreated();
+        $roundId = $roundResponse->json('data.id');
+
+        $this->actingAs($player)
+            ->postJson('/video-poker/rounds/'.$roundId.'/draw', [
+                'held_positions' => [],
+                'idempotency_key' => 'discard-all',
+                'state_version' => 1,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'settled')
+            ->assertJsonCount(5, 'data.final_cards');
+    }
+
     private function createUser(array $overrides = []): User
     {
         return User::query()->create(array_merge([
