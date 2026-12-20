@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Gameply\RoyalRoulette\Tests\Feature;
 
-use Gameply\RoyalRoulette\Models\RouletteRound;
 use Gameply\RoyalRoulette\Services\RouletteRoundService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
