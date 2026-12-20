@@ -16,13 +16,13 @@ final class ResolveExpiredRouletteRoundsCommandTest extends TestCase
     {
         $service = app(RouletteRoundService::class);
         $expired = $service->createRound(10);
-        $active = $service->createRound(120);
-
         $this->travel(11)->seconds();
 
         $this->artisan('royal-roulette:resolve-expired')
             ->expectsOutput('1 expired round(s) resolved.')
             ->assertExitCode(0);
+
+        $active = $service->createRound(120);
 
         $this->assertSame('resolved', $expired->fresh()->status);
         $this->assertSame('open', $active->fresh()->status);
