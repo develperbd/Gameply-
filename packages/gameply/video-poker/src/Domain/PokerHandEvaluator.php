@@ -33,10 +33,10 @@ final class PokerHandEvaluator
         $uniqueRanks = array_values(array_unique($ranks));
         rsort($uniqueRanks);
 
-        $flush = count(array_unique(array_column($cards, 'suit'))) === 1;
+        $flush = 1 === count(array_unique(array_column($cards, 'suit')));
         $straightHigh = self::straightHigh($uniqueRanks);
-        $straight = $straightHigh !== null;
-        $pairRanks = array_keys(array_filter($counts, static fn (int $count): bool => $count === 2));
+        $straight = null !== $straightHigh;
+        $pairRanks = array_keys(array_filter($counts, static fn (int $count): bool => 2 === $count));
         rsort($pairRanks);
 
         $category = match (true) {
