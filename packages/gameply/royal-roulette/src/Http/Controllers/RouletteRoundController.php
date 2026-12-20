@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\Gate;
 
 final class RouletteRoundController
 {
-    public function store(RouletteRoundService $service): JsonResponse
+    public function store(Request $request, RouletteRoundService $service): JsonResponse
     {
         Gate::authorize('royal-roulette.manage');
 
-        $round = $service->createRound((int) config('royal-roulette.round_duration_seconds', 60));
+        $round = $service->createRound((int) config('royal-roulette.round_duration_seconds', 60), (string) $request->user()->getAuthIdentifier());
 
         return response()->json(['data' => [
             'uuid' => $round->uuid, 'status' => $round->status,
@@ -60,11 +60,11 @@ final class RouletteRoundController
         ]]);
     }
 
-    public function resolve(RouletteRound $round, RouletteRoundService $service): JsonResponse
+    public function resolve(Request $request, RouletteRound $round, RouletteRoundService $service): JsonResponse
     {
         Gate::authorize('royal-roulette.manage');
 
-        $resolved = $service->resolve($round);
+        $resolved = $service->resolve($round, (string) $request->user()->getAuthIdentifier());
 
         return response()->json(['data' => [
             'uuid' => $resolved->uuid, 'status' => $resolved->status,
