@@ -11,6 +11,7 @@ use Gameply\ClassicBlackjack\Models\BlackjackAction;
 use Gameply\ClassicBlackjack\Models\BlackjackEvent;
 use Gameply\ClassicBlackjack\Models\BlackjackHand;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 final class BlackjackHandService
@@ -42,7 +43,7 @@ final class BlackjackHandService
             $dealerCards = [$deck[1], $deck[3]];
 
             $hand = BlackjackHand::query()->create([
-                'uuid' => (string) \Illuminate\Support\Str::uuid(),
+                'uuid' => (string) Str::uuid(),
                 'player_id' => $playerId,
                 'status' => 'player_turn',
                 'player_cards' => $playerCards,
