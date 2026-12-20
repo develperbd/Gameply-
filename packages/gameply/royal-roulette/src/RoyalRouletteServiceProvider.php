@@ -19,5 +19,13 @@ final class RoyalRouletteServiceProvider extends ServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'royal-roulette');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([ResolveExpiredRouletteRounds::class]);
+        }
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('royal-roulette:resolve-expired')->everyMinute()->withoutOverlapping();
+        });
     }
 }
