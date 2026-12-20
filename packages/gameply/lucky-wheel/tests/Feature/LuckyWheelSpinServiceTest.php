@@ -6,7 +6,6 @@ namespace Gameply\LuckyWheel\Tests\Feature;
 
 use Gameply\LuckyWheel\Contracts\RandomIntegerGenerator;
 use Gameply\LuckyWheel\Models\LuckyWheelSegment;
-use Gameply\LuckyWheel\Models\LuckyWheelSpin;
 use Gameply\LuckyWheel\Services\LuckyWheelSpinService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
