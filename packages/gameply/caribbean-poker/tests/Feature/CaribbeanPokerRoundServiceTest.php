@@ -113,6 +113,56 @@ final class CaribbeanPokerRoundServiceTest extends TestCase
         $this->assertSame(15, $resolved->score_awarded);
     }
 
+    public function test_continue_awards_zero_when_player_loses_to_qualified_dealer(): void
+    {
+        $round = $this->makeRound(
+            [
+                ['rank' => '2', 'suit' => 'clubs'],
+                ['rank' => '2', 'suit' => 'diamonds'],
+                ['rank' => '4', 'suit' => 'hearts'],
+                ['rank' => '6', 'suit' => 'spades'],
+                ['rank' => '8', 'suit' => 'clubs'],
+            ],
+            [
+                ['rank' => 'K', 'suit' => 'clubs'],
+                ['rank' => 'K', 'suit' => 'diamonds'],
+                ['rank' => 'K', 'suit' => 'hearts'],
+                ['rank' => '3', 'suit' => 'spades'],
+                ['rank' => '3', 'suit' => 'clubs'],
+            ],
+        );
+
+        $resolved = app(CaribbeanPokerRoundService::class)->decide($round, 'player-1', 'continue', 'continue-player-loss', 1);
+
+        $this->assertSame('player_loss', $resolved->outcome);
+        $this->assertSame(0, $resolved->score_awarded);
+    }
+
+    public function test_fold_awards_zero_when_dealer_does_not_qualify(): void
+    {
+        $round = $this->makeRound(
+            [
+                ['rank' => 'A', 'suit' => 'clubs'],
+                ['rank' => 'A', 'suit' => 'diamonds'],
+                ['rank' => 'A', 'suit' => 'hearts'],
+                ['rank' => 'A', 'suit' => 'spades'],
+                ['rank' => 'K', 'suit' => 'clubs'],
+            ],
+            [
+                ['rank' => '2', 'suit' => 'diamonds'],
+                ['rank' => '4', 'suit' => 'hearts'],
+                ['rank' => '6', 'suit' => 'spades'],
+                ['rank' => '8', 'suit' => 'clubs'],
+                ['rank' => '10', 'suit' => 'diamonds'],
+            ],
+        );
+
+        $resolved = app(CaribbeanPokerRoundService::class)->decide($round, 'player-1', 'fold', 'fold-bad', 1);
+
+        $this->assertSame('bad_fold', $resolved->outcome);
+        $this->assertSame(0, $resolved->score_awarded);
+    }
+
     public function test_fold_awards_good_fold_score_when_qualified_dealer_would_win(): void
     {
         $round = $this->makeRound(
