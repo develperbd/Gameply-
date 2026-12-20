@@ -20,6 +20,10 @@ Add a Composer path repository pointing to packages/gameply/royal-roulette, then
 
 The Gameply host permission seeder creates royal-roulette.manage for the Super Administrator. Other Laravel hosts must define the royal-roulette.manage Gate ability. Player endpoints use authenticated middleware. Player identity is taken from the authenticated principal, never from request input. Player endpoints use authenticated middleware. Player identity is taken from the authenticated principal, never from request input.
 
+## Automatic round resolution
+
+The package registers the `royal-roulette:resolve-expired` command and schedules it every minute through Laravel's scheduler. Configure the host scheduler (on cPanel, add a cron entry that runs `php /path/to/artisan schedule:run` every minute). The command resolves expired open rounds transactionally and is safe to run repeatedly. A manager still creates each new round; automatic round creation is not enabled.
+
 ## Player workflow
 
 1. A user with the royal-roulette.manage permission creates a practice round.
@@ -47,7 +51,7 @@ Run the platform feature and unit suites with:
 
     php artisan test
 
-The current tests cover wheel ordering/classification, zero behavior, result commitments, encrypted seed visibility, prediction validation, one-per-round idempotency, expiry, and outcome calculation. Route authorization and full MySQL concurrency coverage are still being expanded.
+The current tests cover wheel ordering/classification, zero behavior, result commitments, encrypted seed visibility, prediction validation, one-per-round idempotency, expiry, outcome calculation, player/manager routes, and the expired-round command. Route authorization and full MySQL concurrency coverage are still being expanded.
 
 ## Remaining release gates
 
