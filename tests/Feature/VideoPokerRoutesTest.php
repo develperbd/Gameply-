@@ -39,6 +39,14 @@ final class VideoPokerRoutesTest extends TestCase
         $this->actingAs($player)
             ->get('/video-poker')
             ->assertNotFound();
+
+        $this->actingAs($player)
+            ->getJson('/video-poker/rounds/current')
+            ->assertNotFound();
+
+        $this->actingAs($player)
+            ->postJson('/video-poker/rounds')
+            ->assertNotFound();
     }
 
     public function test_new_round_hides_deck_and_future_cards(): void
