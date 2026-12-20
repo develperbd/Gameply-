@@ -16,6 +16,7 @@ final class RouletteWheelTest extends TestCase
         self::assertSame(range(0, 36), (function (): array {
             $numbers = RouletteWheel::ORDER;
             sort($numbers);
+
             return $numbers;
         })());
     }
