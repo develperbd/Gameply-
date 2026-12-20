@@ -67,7 +67,7 @@
     <details class="rules">
         <summary>Rules and third-card guide</summary>
         <p>Ace is 1; 2–9 count face value; 10, Jack, Queen and King are 0. Hand totals use the last digit of the sum. A natural 8 or 9 stops all draws. Player draws on 0–5 and stands on 6–7. If Player stands, Banker draws on 0–5. If Player draws, Banker draws on 0–2; on 3 unless Player's third card is 8; on 4 with Player third card 2–7; on 5 with 4–7; on 6 with 6–7; Banker stands on 7.</p>
-        <p>Choose one practice prediction before the deal. Correct Player or Banker prediction earns 100 practice points; correct Tie earns 800. Incorrect predictions earn zero. These scores are entertainment-only and cannot be transferred or redeemed.</p>
+        <p>For context, standard eight-deck baccarat has approximate long-run outcomes of Player 44.62%, Banker 45.86%, and Tie 9.52%. These are theoretical reference frequencies, not guarantees or predictions for an individual round. Choose one practice prediction before the deal. Correct Player or Banker prediction earns 100 practice points; correct Tie earns 800. Incorrect predictions earn zero. These scores are entertainment-only and cannot be transferred or redeemed.</p>
     </details>
     <div class="footer">Baccarat Royale is a free entertainment game. No deposits, wagers, cash prizes, withdrawals or redeemable balances.</div>
 </main>
