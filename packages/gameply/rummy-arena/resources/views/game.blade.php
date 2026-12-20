@@ -42,7 +42,7 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -12%,#3
 </section>
 <details class="rules"><summary>Rummy rules</summary>
 <p>Two 52-card decks and four printed jokers are used. Every player receives 13 cards. Draw one from stock or the top discard, then discard one. You cannot immediately discard the card picked from the discard pile.</p>
-<p>A valid declaration needs all 13 cards grouped, at least two sequences, and at least one pure sequence. Pure sequences use natural cards only. Impure sequences and sets may use jokers. Ace is low in A-2-3 and high in Q-K-A; no wraparound is allowed.</p>
+<p>A valid declaration needs all 13 cards grouped, at least two sequences, and at least one pure sequence. Pure sequences use natural cards only. Impure sequences and sets may use jokers. Ace may be low in A-2-3 and longer runs through K, or high in Q-K-A and longer runs ending in A; no wraparound is allowed.</p>
 <p>The automated opponent is server-controlled and uses no external API. The commitment verifies the revealed deck order and deal, but does not independently prove shuffle fairness or bot strategy fairness.</p>
 </details>
 <div class="footer">Free strategy practice. No deposits, wagers, cash prizes, withdrawals or redeemable balances.</div>
