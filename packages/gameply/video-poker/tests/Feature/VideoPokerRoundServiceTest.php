@@ -79,7 +79,6 @@ final class VideoPokerRoundServiceTest extends TestCase
         $this->assertSame($round->initial_cards, $settled->final_cards);
     }
 
-
     public function test_holding_no_cards_draws_five_replacements(): void
     {
         $deck = $this->deckWith([
