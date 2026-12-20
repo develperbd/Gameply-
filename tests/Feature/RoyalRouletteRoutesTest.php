@@ -16,7 +16,7 @@ final class RoyalRouletteRoutesTest extends TestCase
 
     public function test_player_interface_requires_authentication(): void
     {
-        $this->get('/royal-roulette')->assertRedirect();
+        $this->getJson('/royal-roulette')->assertUnauthorized();
     }
 
     public function test_player_interface_renders_for_an_authenticated_user(): void
