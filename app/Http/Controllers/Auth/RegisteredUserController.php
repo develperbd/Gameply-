@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
-final class RegisteredUserController 
+final class RegisteredUserController
 {
     public function create(): View
     {
@@ -24,6 +24,11 @@ final class RegisteredUserController
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'username' => Str::lower(trim((string) $request->input('username'))),
+            'email' => Str::lower(trim((string) $request->input('email'))),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'username' => ['required', 'string', 'min:3', 'max:40', 'regex:/^[A-Za-z0-9_]+$/', 'unique:users,username'],
