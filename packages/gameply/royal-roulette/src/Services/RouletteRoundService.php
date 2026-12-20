@@ -75,11 +75,11 @@ final class RouletteRoundService
 
             if ($existing) {
                 if ($existing->idempotency_key === $idempotencyKey && $existing->selections === $normalized) {
-                    
+
                     return $existing;
                 }
 
-                
+
                 throw ValidationException::withMessages(['prediction' => 'A prediction has already been submitted for this player and round.']);
             }
 
