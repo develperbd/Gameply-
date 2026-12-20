@@ -8,7 +8,7 @@ use Gameply\DragonTiger\Domain\CardDeck;
 use Gameply\DragonTiger\Domain\DragonTigerPrediction;
 use Gameply\DragonTiger\Domain\DragonTigerResult;
 use Gameply\DragonTiger\Domain\PracticeScorer;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 final class DragonTigerDomainTest extends TestCase
 {
