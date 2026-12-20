@@ -87,9 +87,7 @@ final class WheelConfigurationTest extends TestCase
         foreach ([1 => 'first', 2 => 'first', 3 => 'second', 5 => 'second', 6 => 'third', 10 => 'third'] as $ticket => $expected) {
             $random = new class($ticket) implements RandomIntegerGenerator
             {
-                public function __construct(private readonly int $ticket)
-                {
-                }
+                public function __construct(private readonly int $ticket) {}
 
                 public function between(int $minimum, int $maximum): int
                 {
