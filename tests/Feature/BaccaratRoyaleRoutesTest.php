@@ -29,7 +29,8 @@ final class BaccaratRoyaleRoutesTest extends TestCase
             ->assertOk()
             ->assertSee('BACCARAT ROYALE')
             ->assertSee('Player')
-            ->assertSee('Banker');
+            ->assertSee('Banker')
+            ->assertSee('44.62%');
     }
 
     public function test_disabled_module_exposes_no_game_routes(): void
