@@ -19,6 +19,7 @@ final class RoyalRouletteTest extends TestCase
         $round = app(RouletteRoundService::class)->createRound(10);
 
         $this->assertSame('open', $round->status);
+        $this->assertDatabaseHas('royal_roulette_events', ['round_id' => $round->id, 'event_type' => 'round.created']);
         $this->assertSame(64, strlen($round->commitment));
         $this->assertNotSame('', $round->secret_seed);
         $this->assertArrayNotHasKey('secret_seed', $round->toArray());
@@ -62,6 +63,7 @@ final class RoyalRouletteTest extends TestCase
 
         $this->assertSame($first->getKey(), $retry->getKey());
         $this->assertDatabaseCount('royal_roulette_predictions', 1);
+        $this->assertDatabaseHas('royal_roulette_events', ['round_id' => $round->id, 'event_type' => 'prediction.submitted']);
     }
 
     public function test_player_cannot_change_an_existing_prediction_with_a_new_request_key(): void
@@ -106,6 +108,7 @@ final class RoyalRouletteTest extends TestCase
         $prediction = $round->predictions()->firstOrFail();
         $this->assertTrue($prediction->outcomes[0]['correct']);
         $this->assertTrue($prediction->outcomes[1]['correct']);
+        $this->assertDatabaseHas('royal_roulette_events', ['round_id' => $round->id, 'event_type' => 'round.resolved']);
     }
 
     public function test_invalid_prediction_values_are_rejected(): void
