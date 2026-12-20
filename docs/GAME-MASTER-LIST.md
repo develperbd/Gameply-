@@ -5,7 +5,7 @@
 ## Category 1 — Casino-style classics (01–10)
 01. Royal Roulette — custom wheel, betting-free practice selections, probability display, and result history. Status: implemented and merged; CI and standalone install/rollback passed. Manual QA and security review remain before production.
 02. Classic Blackjack — player/dealer turns, configurable rules, and hand evaluation. Status: implemented and merged; CI and clean-host install/rollback passed. Manual QA and security review remain before production.
-03. Baccarat Royale — Player/Banker/Tie practice rounds and transparent card resolution. Status: specification approved; implementation not started.
+03. Baccarat Royale — Player/Banker/Tie practice rounds and transparent card resolution. Status: specification approved; standalone module implementation in progress.
 04. Video Poker — five-card draw, hand ranking, and strategy feedback.
 05. Caribbean Poker — custom table flow and hand evaluation in non-cash mode.
 06. Three Card Poker — three-card ranking and round resolution.
