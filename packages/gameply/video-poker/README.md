@@ -18,7 +18,8 @@ A standalone Laravel package for server-authoritative five-card draw Video Poker
 - Player identity is derived from the authenticated Laravel principal.
 - Held positions, ownership, state version, and idempotency key are validated server-side.
 - Database transactions and unique idempotency constraints prevent duplicate draws.
-- Round creation and draw endpoints are rate-limited.
+- Round creation is limited to the configured hourly player quota; draw requests have a separate per-minute abuse limit.
+- Per-player creation locks serialize new-round requests and prevent concurrent active hands.
 - Disabled module state removes all game routes.
 - No Firebase, external game API, remote result service, or hosted game engine.
 
