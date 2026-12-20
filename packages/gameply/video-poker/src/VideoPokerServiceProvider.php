@@ -21,6 +21,9 @@ final class VideoPokerServiceProvider extends ServiceProvider
         RateLimiter::for('video-poker-round', static fn (Request $request): Limit => Limit::perHour((int) config('video-poker.max_rounds_per_hour', 30))
             ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
 
+        RateLimiter::for('video-poker-draw', static fn (Request $request): Limit => Limit::perMinute(60)
+            ->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip())));
+
         $this->publishes([
             __DIR__.'/../config/video-poker.php' => config_path('video-poker.php'),
         ], 'video-poker-config');
