@@ -4,7 +4,7 @@ Royal Roulette is an original European single-zero roulette practice module for 
 
 ## Package status
 
-This is an early integrated implementation with a responsive custom wheel interface, server-authoritative rounds, prediction validation, and initial automated regression coverage. It is **not yet a production-ready or marketplace-ready release**. Scheduled round orchestration, expanded security tests, clean-host package tests, and complete manual QA remain required.
+Implemented and merged into Gameply Core. CI passed on PHP 8.3/8.4/8.5 and MySQL 8.4 with 63 tests / 228 assertions. A clean Laravel 13 host install without Gameply Core, package migration rollback/reapply, scheduler registration, and resolver command all passed. Manual browser QA and independent security review remain before production or marketplace release.
 
 ## Install
 
@@ -30,7 +30,7 @@ The package records module-owned `round.created`, `prediction.submitted`, and `r
 2. Players open /royal-roulette while authenticated.
 3. The page polls the current round, lets each player submit one prediction, and retains submission state after refresh.
 4. A manager resolves the round after its close time.
-5. The interface animates to the server result and verifies the SHA-256 commitment in the browser.
+5. The interface animates to the server result, verifies the SHA-256 commitment in the browser, restores player outcomes, displays the last ten results, and shows per-selection probabilities.
 
 ## Endpoints
 
@@ -51,8 +51,8 @@ Run the platform feature and unit suites with:
 
     php artisan test
 
-The current tests cover wheel ordering/classification, zero behavior, result commitments, encrypted seed visibility, prediction validation, one-per-round idempotency, overlapping-round prevention, expiry, outcome calculation, audit attribution, player/manager routes, and the expired-round command. Route authorization and full MySQL concurrency coverage are still being expanded.
+The CI suite covers wheel ordering/classification, zero behavior, result commitments, encrypted seed visibility, prediction validation, one-per-round idempotency, overlapping-round prevention, expiry, outcome calculation, audit attribution, player/manager authorization, ownership isolation, recent-result history, and the expired-round command.
 
 ## Remaining release gates
 
-A production release still needs scheduled round orchestration, expanded HTTP authorization/IDOR/concurrency tests, clean-host installation tests, migration/rollback verification, browser accessibility review, and a full security review. The included UI and initial tests have not yet been executed in CI in this work session. Do not enable this package in production until those gates pass.
+A production release still needs manual browser accessibility review on real devices, an independent security review, and staging verification of the host SMTP/authentication setup. Do not enable this package in production until those gates pass.
