@@ -34,10 +34,21 @@ return new class extends Migration
             $table->unique(['round_id', 'player_id', 'idempotency_key'], 'rr_prediction_idempotency_unique');
             $table->index(['round_id', 'player_id']);
         });
+
+        Schema::create('royal_roulette_events', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('round_id')->constrained('royal_roulette_rounds')->cascadeOnDelete();
+            $table->string('event_type', 60)->index();
+            $table->string('actor_id', 128)->nullable();
+            $table->json('metadata')->nullable();
+            $table->timestamp('created_at')->useCurrent();
+            $table->index(['round_id', 'created_at']);
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('royal_roulette_events');
         Schema::dropIfExists('royal_roulette_predictions');
         Schema::dropIfExists('royal_roulette_rounds');
     }
