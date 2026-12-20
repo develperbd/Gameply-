@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Models\User;
 use Gameply\RoyalRoulette\Models\RouletteRound;
 use Gameply\RoyalRoulette\Services\RouletteRoundService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -53,7 +52,7 @@ final class RoyalRouletteRoutesTest extends TestCase
 
     public function test_authorized_manager_can_open_a_round_and_player_can_submit_once(): void
     {
-        Gate::define('royal-roulette.manage', fn (User $user): bool => true);
+        Gate::define('royal-roulette.manage', fn (\App\Models\User $user): bool => true);
 
         $manager = $this->createUser('roulette-manager');
         $player = $this->createUser('roulette-player');
@@ -126,7 +125,7 @@ final class RoyalRouletteRoutesTest extends TestCase
             ->assertJsonPath('data.prediction', null);
     }
 
-    private function createUser(string $username): User
+    private function createUser(string $username): \App\Models\User
     {
         return User::query()->create([
             'username' => $username,
