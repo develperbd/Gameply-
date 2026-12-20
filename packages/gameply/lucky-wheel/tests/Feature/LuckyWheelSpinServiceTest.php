@@ -71,6 +71,17 @@ final class LuckyWheelSpinServiceTest extends TestCase
         $this->assertDatabaseCount('lucky_wheel_actions', 1);
     }
 
+    public function test_spin_uses_immutable_segment_snapshot_after_manager_edits(): void
+    {
+        $spin = app(LuckyWheelSpinService::class)->createSpin('player-5');
+        $original = $spin->segment_snapshot[0];
+        $segment = LuckyWheelSegment::query()->where('segment_key', $original['segment_key'])->firstOrFail();
+        $segment->forceFill(['label' => 'Changed Later', 'weight' => 1])->save();
+
+        $this->assertSame($original['label'], $spin->fresh()->segment_snapshot[0]['label']);
+        $this->assertSame($original['weight'], $spin->fresh()->segment_snapshot[0]['weight']);
+    }
+
     public function test_hourly_spin_quota_is_enforced(): void
     {
         config()->set('lucky-wheel.max_spins_per_hour', 1);
