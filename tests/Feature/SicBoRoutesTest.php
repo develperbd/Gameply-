@@ -19,6 +19,8 @@ final class SicBoRoutesTest extends TestCase
 
     public function test_authenticated_player_can_load_sic_bo_table_and_probability_panel(): void
     {
+        config()->set('sic-bo.enabled', true);
+        $this->assertNotNull($this->app['router']->getRoutes()->getByName('sic-bo.index'));
         $player = $this->createUser();
 
         $this->actingAs($player)
