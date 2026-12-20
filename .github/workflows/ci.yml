@@ -2,7 +2,7 @@ name: Gameply CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**', 'fix/**', 'spec/**']
   pull_request:
     branches: [main]
 
