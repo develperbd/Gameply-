@@ -21,6 +21,7 @@ return new class extends Migration
             $table->longText('stock');
             $table->longText('discard_pile');
             $table->json('wild_indicator');
+            $table->string('initial_discard_id', 80);
             $table->string('wild_rank', 3);
             $table->longText('nonce');
             $table->longText('bot_seed');
