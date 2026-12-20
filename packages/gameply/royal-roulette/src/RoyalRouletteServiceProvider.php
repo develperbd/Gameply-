@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Gameply\RoyalRoulette;
 
+use Gameply\RoyalRoulette\Console\Commands\ResolveExpiredRouletteRounds;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\ServiceProvider;
 
 final class RoyalRouletteServiceProvider extends ServiceProvider
