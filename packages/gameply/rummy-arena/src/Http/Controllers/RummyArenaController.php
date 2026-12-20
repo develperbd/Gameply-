@@ -110,6 +110,8 @@ final class RummyArenaController
             'discard_pile' => $round->discard_pile,
             'stock_count' => count($round->stock),
             'turn_count' => (int) $round->turn_count,
+            'draw_source' => $round->draw_source,
+            'drawn_card_id' => $round->drawn_card_id,
             'state_version' => (int) $round->state_version,
             'commitment' => $round->commitment,
             'winner' => $round->winner,
