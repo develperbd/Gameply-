@@ -73,7 +73,7 @@ final class RoyalRouletteRoutesTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.prediction_submitted', true)
             ->assertJsonPath('data.prediction.selections.0.value', 7)
-            ->assertJsonMissingPath('data.revealed_seed');
+            ->assertJsonPath('data.revealed_seed', null);
 
         $this->travel(61)->seconds();
         app(RouletteRoundService::class)->resolve(RouletteRound::query()->findOrFail($roundId));
