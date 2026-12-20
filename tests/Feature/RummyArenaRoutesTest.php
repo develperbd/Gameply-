@@ -166,6 +166,7 @@ final class RummyArenaRoutesTest extends TestCase
 
         $this->assertContains($resolved->json('data.status'), ['player_draw', 'resolved']);
         $this->assertCount(13, $resolved->json('data.player_hand'));
+
         if ($resolved->json('data.status') === 'player_draw') {
             $this->assertNull($resolved->json('data.opponent_hand'));
             $this->assertGreaterThanOrEqual(1, $resolved->json('data.turn_count'));
@@ -184,6 +185,7 @@ final class RummyArenaRoutesTest extends TestCase
             foreach ($available as $index => $card) {
                 if ($card['kind'] === 'card' && $card['rank'] === $rank && $card['suit'] === $suit) {
                     array_splice($available, $index, 1);
+
                     return $card;
                 }
             }
@@ -194,6 +196,7 @@ final class RummyArenaRoutesTest extends TestCase
             foreach ($available as $index => $card) {
                 if ($card['kind'] === 'joker') {
                     array_splice($available, $index, 1);
+
                     return $card;
                 }
             }
@@ -266,6 +269,7 @@ final class RummyArenaRoutesTest extends TestCase
             foreach ($available as $index => $card) {
                 if ($card['kind'] === 'card' && $card['rank'] === $rank && $card['suit'] === $suit) {
                     array_splice($available, $index, 1);
+
                     return $card;
                 }
             }
@@ -276,6 +280,7 @@ final class RummyArenaRoutesTest extends TestCase
         $wildIndicator = $takeCard('Q', 'spades');
         $initialDiscard = array_shift($available);
         $hand = [];
+
         foreach (['2', '5', '8'] as $rank) {
             foreach (['clubs', 'diamonds', 'hearts', 'spades'] as $suit) {
                 $hand[] = $takeCard($rank, $suit);
