@@ -15,7 +15,7 @@
 10. Lucky Wheel — configurable weighted segments, server-committed spin results, animation, and non-cash practice points. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
 
 ## Category 2 — Card & strategy (11–20)
-11. Teen Patti — three-card Trail/Sequence/Color/Pair comparison with Showdown/Fold practice decisions. Status: specification ready; implementation not started.
+11. Teen Patti — three-card Trail/Sequence/Color/Pair comparison with Showdown/Fold practice decisions. Status: initial standalone Laravel package and original UI implemented on feature branch; automated CI and security acceptance pending.
 12. Rummy Arena — sets, sequences, turns, and discard validation.
 13. Solitaire Classic — single-player tableau and move validation.
 14. Speed Cards — timed matching and accuracy scoring.
