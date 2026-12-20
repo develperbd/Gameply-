@@ -1,9 +1,10 @@
 <?php
 
 use Gameply\ClassicBlackjack\Http\Controllers\BlackjackController;
+use Gameply\ClassicBlackjack\Http\Middleware\EnsureClassicBlackjackEnabled;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['web', 'auth'])
+Route::middleware(['web', 'auth', EnsureClassicBlackjackEnabled::class])
     ->prefix('classic-blackjack')
     ->name('classic-blackjack.')
     ->group(function (): void {
