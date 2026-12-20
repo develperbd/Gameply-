@@ -27,6 +27,7 @@ A modular Laravel platform for 100 original games and independently distributabl
 - [Core authentication](docs/AUTHENTICATION.md)
 - [Classic Blackjack specification](docs/games/02-CLASSIC-BLACKJACK-SPEC.md)
 - [Baccarat Royale specification](docs/games/03-BACCARAT-ROYALE-SPEC.md)
+- [Video Poker specification](docs/games/04-VIDEO-POKER-SPEC.md)
 
 ## Delivery status
 
