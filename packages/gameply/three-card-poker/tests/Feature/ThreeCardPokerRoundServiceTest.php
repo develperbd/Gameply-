@@ -108,6 +108,17 @@ final class ThreeCardPokerRoundServiceTest extends TestCase
         $service->createRound('player-1');
     }
 
+    public function test_round_creation_respects_hourly_quota(): void
+    {
+        config()->set('three-card-poker.max_rounds_per_hour', 1);
+        $service = app(ThreeCardPokerRoundService::class);
+        $round = $service->createRound('player-1');
+        $round->forceFill(['status' => 'resolved'])->save();
+
+        $this->expectException(ValidationException::class);
+        $service->createRound('player-1');
+    }
+
     private function makeRound(array $playerCards, array $dealerCards): ThreeCardPokerRound
     {
         $prefix = array_merge($playerCards, $dealerCards);
