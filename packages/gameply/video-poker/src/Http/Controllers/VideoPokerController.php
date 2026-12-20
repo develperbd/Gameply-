@@ -53,7 +53,7 @@ final class VideoPokerController
     public function draw(Request $request, VideoPokerRound $round, VideoPokerRoundService $service): JsonResponse
     {
         $validated = $request->validate([
-            'held_positions' => ['required', 'array', 'max:5'],
+            'held_positions' => ['present', 'array', 'max:5'],
             'held_positions.*' => ['required', 'integer', 'between:0,4'],
             'idempotency_key' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9._:-]+$/'],
             'state_version' => ['required', 'integer', 'min:1'],
