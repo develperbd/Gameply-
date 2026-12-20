@@ -51,6 +51,11 @@ final class RoyalRouletteRoutesTest extends TestCase
             ->assertJsonPath('data.status', 'open');
 
         $roundId = RouletteRound::query()->latest('id')->value('id');
+        $this->assertDatabaseHas('royal_roulette_events', [
+            'round_id' => $roundId,
+            'event_type' => 'round.created',
+            'actor_id' => (string) $manager->id,
+        ]);
 
         $this->actingAs($player)
             ->postJson('/royal-roulette/rounds/'.$roundId.'/predictions', [
