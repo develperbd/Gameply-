@@ -43,7 +43,7 @@ return new class extends Migration
             $table->foreignId('round_id')->constrained('rummy_arena_rounds')->cascadeOnDelete();
             $table->string('actor_id', 128);
             $table->string('move_type', 16);
-            $table->string('card_id', 80)->nullable();
+            $table->longText('card_id')->nullable();
             $table->string('source', 12)->nullable();
             $table->string('idempotency_key', 100);
             $table->char('payload_hash', 64);
