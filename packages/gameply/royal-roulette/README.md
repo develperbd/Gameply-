@@ -22,7 +22,7 @@ The Gameply host permission seeder creates royal-roulette.manage for the Super A
 
 ## Automatic round resolution
 
-The package registers the `royal-roulette:resolve-expired` command and schedules it every minute through Laravel's scheduler. Configure the host scheduler (on cPanel, add a cron entry that runs `php /path/to/artisan schedule:run` every minute). The command resolves expired open rounds transactionally and is safe to run repeatedly. A manager still creates each new round; automatic round creation is not enabled.
+The package records module-owned `round.created`, `prediction.submitted`, and `round.resolved` audit events, including the manager/player actor where available and safe metadata (never the secret seed). It also registers the `royal-roulette:resolve-expired` command and schedules it every minute through Laravel's scheduler. Configure the host scheduler (on cPanel, add a cron entry that runs `php /path/to/artisan schedule:run` every minute). The command resolves expired open rounds transactionally and is safe to run repeatedly. A manager still creates each new round; automatic round creation is not enabled.
 
 ## Player workflow
 
@@ -51,7 +51,7 @@ Run the platform feature and unit suites with:
 
     php artisan test
 
-The current tests cover wheel ordering/classification, zero behavior, result commitments, encrypted seed visibility, prediction validation, one-per-round idempotency, expiry, outcome calculation, player/manager routes, and the expired-round command. Route authorization and full MySQL concurrency coverage are still being expanded.
+The current tests cover wheel ordering/classification, zero behavior, result commitments, encrypted seed visibility, prediction validation, one-per-round idempotency, overlapping-round prevention, expiry, outcome calculation, audit attribution, player/manager routes, and the expired-round command. Route authorization and full MySQL concurrency coverage are still being expanded.
 
 ## Remaining release gates
 
