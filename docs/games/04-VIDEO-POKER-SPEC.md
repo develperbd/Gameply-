@@ -18,7 +18,7 @@ Build an original five-card draw video-poker game with custom card artwork, clea
 - Publish a SHA-256 deck commitment before the initial deal; reveal the full deck after settlement.
 - Encrypt the deck at rest and never expose undealt cards before settlement.
 - Show recent results, rules, scoring table, loading/error/empty states, and responsive custom UI.
-- Support keyboard, screen reader, reduced motion, and sound mute.
+- Support keyboard, screen reader, and reduced motion.
 - Admin enable/disable and validated scoring configuration.
 
 ## 3. Hand ranking and practice score
@@ -48,8 +48,7 @@ The following fixed practice score units are the v1 default:
 
 - `created` — round and shuffled deck commitment created.
 - `hold_open` — five initial cards are dealt; player may choose held card positions.
-- `drawn` — replacements are drawn server-side.
-- `settled` — final hand, category, score, and deck reveal are immutable.
+- `settled` — replacements are drawn server-side and the final hand, category, score, and deck reveal become immutable in the same transaction.
 - `cancelled` — authorized system/admin cancellation before the draw.
 
 Hold selection is locked exactly once. A repeated request with the same idempotency key returns the same state; a different hold selection after lock is rejected. State-changing operations use database transactions, row locks, state versions, and unique idempotency keys.
