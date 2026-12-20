@@ -20,6 +20,14 @@ Add a Composer path repository pointing to packages/gameply/royal-roulette, then
 
 The Gameply host permission seeder creates royal-roulette.manage for the Super Administrator. Other Laravel hosts must define the royal-roulette.manage Gate ability. Player endpoints use authenticated middleware. Player identity is taken from the authenticated principal, never from request input. Player endpoints use authenticated middleware. Player identity is taken from the authenticated principal, never from request input.
 
+## Player workflow
+
+1. A user with the royal-roulette.manage permission creates a practice round.
+2. Players open /royal-roulette while authenticated.
+3. The page polls the current round, lets each player submit one prediction, and retains submission state after refresh.
+4. A manager resolves the round after its close time.
+5. The interface animates to the server result and verifies the SHA-256 commitment in the browser.
+
 ## Endpoints
 
 - GET /royal-roulette — responsive player interface.
@@ -32,6 +40,14 @@ The Gameply host permission seeder creates royal-roulette.manage for the Super A
 ## Integrity notes
 
 The result is generated server-side with PHP random_int(0, 36). A SHA-256 commitment binds the round UUID, random seed, and result before the round is exposed. The seed is revealed only after resolution so a client can recompute the commitment. This is an audit aid, not proof that an operator cannot withhold a round; monitoring and independent review remain necessary.
+
+## Automated tests
+
+Run the platform feature and unit suites with:
+
+    php artisan test
+
+The current tests cover wheel ordering/classification, zero behavior, result commitments, encrypted seed visibility, prediction validation, one-per-round idempotency, expiry, and outcome calculation. Route authorization and full MySQL concurrency coverage are still being expanded.
 
 ## Remaining release gates
 
