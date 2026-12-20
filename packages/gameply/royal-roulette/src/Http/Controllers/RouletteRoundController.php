@@ -33,13 +33,17 @@ final class RouletteRoundController
             return response()->json(['data' => null]);
         }
 
-        $hasPrediction = $round->predictions()
+        $prediction = $round->predictions()
             ->where('player_id', (string) $request->user()->getAuthIdentifier())
-            ->exists();
+            ->first();
 
         return response()->json(['data' => [
             'id' => $round->getKey(),
-            'prediction_submitted' => $hasPrediction,
+            'prediction_submitted' => $prediction !== null,
+            'prediction' => $prediction === null ? null : [
+                'selections' => $prediction->selections,
+                'outcomes' => $round->status === 'resolved' ? $prediction->outcomes : null,
+            ],
             'uuid' => $round->uuid,
             'status' => $round->status,
             'commitment' => $round->commitment,
