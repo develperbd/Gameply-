@@ -97,17 +97,23 @@ final class RoyalRouletteTest extends TestCase
         $service = app(RouletteRoundService::class);
         $round = $service->createRound(10);
         $result = (int) $round->result;
-        $service->submitPrediction($round, 'player-42', 'request-result', [
-            ['type' => 'number', 'value' => $result],
-            ['type' => 'color', 'value' => RouletteWheel::color($result)],
-        ]);
+        $selections = [['type' => 'number', 'value' => $result]];
+
+        if ($result !== 0) {
+            $selections[] = ['type' => 'color', 'value' => RouletteWheel::color($result)];
+        }
+
+        $service->submitPrediction($round, 'player-42', 'request-result', $selections);
 
         $this->travel(11)->seconds();
         $service->resolve($round);
 
         $prediction = $round->predictions()->firstOrFail();
         $this->assertTrue($prediction->outcomes[0]['correct']);
-        $this->assertTrue($prediction->outcomes[1]['correct']);
+
+        if ($result !== 0) {
+            $this->assertTrue($prediction->outcomes[1]['correct']);
+        }
         $this->assertDatabaseHas('royal_roulette_events', ['round_id' => $round->id, 'event_type' => 'round.resolved']);
     }
 
