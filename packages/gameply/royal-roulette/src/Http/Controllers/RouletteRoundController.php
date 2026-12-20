@@ -26,11 +26,19 @@ final class RouletteRoundController
 
     public function current(Request $request): JsonResponse
     {
+        $recentResults = RouletteRound::query()
+            ->where('status', 'resolved')
+            ->latest('id')
+            ->limit(10)
+            ->get(['uuid', 'result', 'resolved_at']);
+
         $round = RouletteRound::query()->latest('id')->first();
 
         if ($round === null) {
-
-            return response()->json(['data' => null]);
+            return response()->json([
+                'data' => null,
+                'recent_results' => $recentResults,
+            ]);
         }
 
         $prediction = $round->predictions()
@@ -51,7 +59,7 @@ final class RouletteRoundController
             'closes_at' => $round->closes_at,
             'result' => $round->status === 'resolved' ? $round->result : null,
             'revealed_seed' => $round->status === 'resolved' ? $round->secret_seed : null,
-        ]]);
+        ], 'recent_results' => $recentResults]);
     }
 
     public function show(RouletteRound $round): JsonResponse
