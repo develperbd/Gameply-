@@ -126,6 +126,8 @@ jobs:
         working-directory: ${{ runner.temp }}/royal-roulette-host
         run: |
           php artisan migrate --force
+          php artisan migrate:rollback --step=1 --force
+          php artisan migrate --force
           php artisan route:list --path=royal-roulette
           php artisan schedule:list | grep -q 'royal-roulette:resolve-expired'
           php artisan royal-roulette:resolve-expired
