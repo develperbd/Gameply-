@@ -33,7 +33,7 @@ A 13-card hand is a valid declaration only when all cards are arranged into vali
 ### Pure sequence
 - Three or more consecutive natural cards of the same suit.
 - No joker substitution is allowed.
-- Ace may be low in A-2-3 or high in Q-K-A.
+- Ace may be low at the start of a sequence (A-2-3, A-2-3-4, and longer consecutive runs through K) or high at the end (Q-K-A and longer consecutive runs ending in A).
 - No wraparound sequences such as K-A-2 or A-2-K.
 - A-2-3 and Q-K-A are valid; A-K-Q is also a valid descending high-Ace run if the same suit is used.
 
