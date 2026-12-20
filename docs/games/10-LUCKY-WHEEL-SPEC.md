@@ -2,7 +2,7 @@
 
 **Module ID:** `gameply.lucky-wheel`  
 **Catalog slot:** 10 — Spin and random-result games  
-**Status:** Specification ready for implementation; no gameplay implementation is claimed.  
+**Status:** Initial standalone implementation is in progress on the Game 10 feature branch; not yet accepted or production-ready.  
 **Product mode:** Free entertainment and non-monetary reward practice only. No deposits, wagers, stakes, cash prizes, cash-out, transferable balances, or redeemable points.
 
 ## 1. Product objective

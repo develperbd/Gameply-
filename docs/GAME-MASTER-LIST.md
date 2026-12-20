@@ -12,7 +12,7 @@
 07. Sic Bo — three-dice predictions, exact probability education, and non-cash practice scoring. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
 08. Dragon Tiger — two-card Dragon/Tiger/Tie prediction, rank comparison, and non-cash practice scoring. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
 09. Keno Stars — five-number selection, twenty-number draw, exact match probabilities, and non-cash practice scoring. Status: implemented and merged; CI, MySQL 8.4, and clean-host install/rollback passed. Manual QA and security review remain before production.
-10. Lucky Wheel — configurable weighted segments, server-committed spin results, animation, and non-cash practice points. Status: specification ready; implementation not started.
+10. Lucky Wheel — configurable weighted segments, server-committed spin results, animation, and non-cash practice points. Status: specification merged; standalone Laravel package implementation in progress.
 
 ## Category 2 — Card & strategy (11–20)
 11. Teen Patti — custom three-card rules and hand comparison.

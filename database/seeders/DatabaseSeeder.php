@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Manage modules', 'slug' => 'modules.manage', 'group_name' => 'modules'],
             ['name' => 'Manage tournaments', 'slug' => 'tournaments.manage', 'group_name' => 'tournaments'],
             ['name' => 'Manage Royal Roulette', 'slug' => 'royal-roulette.manage', 'group_name' => 'games'],
+            ['name' => 'Manage Lucky Wheel', 'slug' => 'lucky-wheel.manage', 'group_name' => 'games'],
             ['name' => 'View audit log', 'slug' => 'audit.view', 'group_name' => 'security'],
         ];
 
