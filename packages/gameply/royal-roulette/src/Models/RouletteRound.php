@@ -10,7 +10,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class RouletteRound extends Model
 {
     protected $table = 'royal_roulette_rounds';
+
     protected $guarded = ['id'];
+
     protected $hidden = ['secret_seed'];
 
     protected function casts(): array
