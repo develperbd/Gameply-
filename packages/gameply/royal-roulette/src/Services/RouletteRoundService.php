@@ -52,7 +52,7 @@ final class RouletteRoundService
                 'dozen', 'column' => filter_var($value, FILTER_VALIDATE_INT) !== false && (int) $value >= 1 && (int) $value <= 3,
                 default => false,
             };
-            if (! $valid) {
+            if ($valid === false) {
                 throw ValidationException::withMessages(['selections' => 'One or more selections are invalid.']);
             }
             $normalized[] = ['type' => $type, 'value' => in_array($type, ['number', 'dozen', 'column'], true) ? (int) $value : $value];
