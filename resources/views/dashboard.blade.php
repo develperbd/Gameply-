@@ -15,7 +15,11 @@
         <p class="muted">PLAYER DASHBOARD</p>
         <h1>Welcome, {{ auth()->user()->name }}</h1>
         <p class="muted">Your account is active. Discover the games available on this platform.</p>
-        <a class="button" href="/royal-roulette">Play Royal Roulette</a>
+        @if (\Illuminate\Support\Facades\Route::has('royal-roulette.index'))
+            <a class="button" href="{{ route('royal-roulette.index') }}">Play Royal Roulette</a>
+        @else
+            <p class="muted">Games are being prepared. Check back soon.</p>
+        @endif
     </section>
 </div>
 </body>
