@@ -1,0 +1,32 @@
+{
+  "name": "gameply/dragon-tiger",
+  "description": "Standalone server-authoritative Dragon Tiger practice game for Laravel.",
+  "type": "library",
+  "license": "proprietary",
+  "require": {
+    "php": "^8.3",
+    "illuminate/auth": "^13.0",
+    "illuminate/cache": "^13.0",
+    "illuminate/contracts": "^13.0",
+    "illuminate/database": "^13.0",
+    "illuminate/http": "^13.0",
+    "illuminate/routing": "^13.0",
+    "illuminate/support": "^13.0",
+    "illuminate/validation": "^13.0",
+    "illuminate/view": "^13.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Gameply\\DragonTiger\\": "src/"
+    }
+  },
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Gameply\\DragonTiger\\DragonTigerServiceProvider"
+      ]
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true
+}
