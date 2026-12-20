@@ -23,6 +23,7 @@
             <directory>packages/gameply/three-card-poker/tests</directory>
             <directory>packages/gameply/sic-bo/tests</directory>
             <directory>packages/gameply/dragon-tiger/tests</directory>
+            <directory>packages/gameply/keno-stars/tests</directory>
         </testsuite>
     </testsuites>
     <source>
