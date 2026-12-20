@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Gameply\CaribbeanPoker\Services;
 
-use Gameply\CaribbeanPoker\Domain\DecisionScorer;
 use Gameply\CaribbeanPoker\Domain\DealerQualification;
+use Gameply\CaribbeanPoker\Domain\DecisionScorer;
 use Gameply\CaribbeanPoker\Domain\PokerDeck;
 use Gameply\CaribbeanPoker\Domain\PokerHandEvaluator;
 use Gameply\CaribbeanPoker\Models\CaribbeanPokerAction;
@@ -79,7 +79,7 @@ final class CaribbeanPokerRoundService
         string $idempotencyKey,
         int $stateVersion,
     ): CaribbeanPokerRound {
-        if (! in_array($decision, ['continue', 'fold'], true)) {
+        if ($decision !== 'continue' && $decision !== 'fold') {
             throw ValidationException::withMessages(['decision' => 'Choose continue or fold.']);
         }
 
