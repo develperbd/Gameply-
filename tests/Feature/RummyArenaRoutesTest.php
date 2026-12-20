@@ -178,8 +178,7 @@ final class RummyArenaRoutesTest extends TestCase
         $player = $this->createUser();
         $roundId = $this->actingAs($player)->postJson('/rummy-arena/rounds')->assertCreated()->json('data.id');
         $round = RummyArenaRound::query()->findOrFail($roundId);
-        $fullDeck = RummyDeck::shuffled();
-        $available = $fullDeck;
+        $available = RummyDeck::shuffled();
 
         $takeCard = static function (string $rank, string $suit) use (&$available): array {
             foreach ($available as $index => $card) {
@@ -205,8 +204,7 @@ final class RummyArenaRoutesTest extends TestCase
         };
 
         $wildIndicator = $takeCard('Q', 'spades');
-        $initialDiscard = array_shift($available);
-        $hand = [
+        $playerInitialHand = [
             $takeCard('3', 'clubs'),
             $takeCard('4', 'clubs'),
             $takeCard('5', 'clubs'),
@@ -221,25 +219,35 @@ final class RummyArenaRoutesTest extends TestCase
             $takeCard('J', 'hearts'),
             $takeCard('J', 'spades'),
         ];
-        $extra = array_shift($available);
-        $hand[] = $extra;
         $opponentHand = array_splice($available, 0, 13);
+        $initialDiscard = array_shift($available);
+        $stock = array_values($available);
+        $extra = $stock[array_key_last($stock)];
+        $fullDeck = [...$playerInitialHand, ...$opponentHand, $wildIndicator, $initialDiscard, ...$stock];
 
         $round->forceFill([
-            'player_hand' => $hand,
+            'player_hand' => $playerInitialHand,
             'opponent_hand' => $opponentHand,
             'deck' => $fullDeck,
-            'stock' => array_values($available),
+            'stock' => $stock,
             'discard_pile' => [$initialDiscard],
             'wild_indicator' => $wildIndicator,
             'wild_rank' => 'Q',
             'initial_discard_id' => $initialDiscard['id'],
             'commitment' => RummyDeck::commitment($round->uuid, $round->nonce, $fullDeck, $wildIndicator, $initialDiscard),
-            'status' => 'player_discard',
-            'draw_source' => 'stock',
-            'drawn_card_id' => $extra['id'],
-            'state_version' => 2,
+            'status' => 'player_draw',
+            'draw_source' => null,
+            'drawn_card_id' => null,
+            'state_version' => 1,
         ])->save();
+
+        $drawn = $this->actingAs($player)->postJson('/rummy-arena/rounds/'.$roundId.'/draw', [
+            'source' => 'stock',
+            'idempotency_key' => 'valid-rummy-draw',
+            'state_version' => 1,
+        ])->assertOk();
+
+        $this->assertSame($extra['id'], $drawn->json('data.drawn_card_id'));
 
         $resolved = $this->actingAs($player)->postJson('/rummy-arena/rounds/'.$roundId.'/discard', [
             'card_id' => $extra['id'],
@@ -252,9 +260,12 @@ final class RummyArenaRoutesTest extends TestCase
             ->assertJsonPath('data.score_awarded', 100)
             ->assertJsonCount(13, 'data.player_hand')
             ->assertJsonCount(13, 'data.opponent_hand')
-            ->assertJsonCount(108, 'data.revealed_deck');
+            ->assertJsonCount(108, 'data.revealed_deck')
+            ->assertJsonCount(2, 'data.move_history');
 
         $this->assertSame(64, strlen($resolved->json('data.nonce')));
+        $this->assertSame($extra['id'], $resolved->json('data.move_history.0.card_id'));
+        $this->assertSame($extra['id'], $resolved->json('data.move_history.1.card_id'));
     }
 
     public function test_invalid_declaration_rolls_back_discard_and_preserves_player_hand(): void
