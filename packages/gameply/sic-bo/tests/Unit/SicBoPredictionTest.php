@@ -28,7 +28,7 @@ final class SicBoPredictionTest extends TestCase
     public function test_big_and_small_boundaries_exclude_triples(): void
     {
         $this->assertTrue(SicBoPrediction::matches([3, 4, 4], 'big', null));
-        $this->assertFalse(SicBoPrediction::matches([2, 3, 4], 'small', null));
+        $this->assertTrue(SicBoPrediction::matches([2, 3, 4], 'small', null));
         $this->assertFalse(SicBoPrediction::matches([4, 4, 4], 'small', null));
         $this->assertFalse(SicBoPrediction::matches([6, 6, 6], 'big', null));
     }
