@@ -26,7 +26,8 @@
     "gameply/dragon-tiger": "@dev",
     "gameply/keno-stars": "@dev",
     "gameply/lucky-wheel": "@dev",
-    "gameply/teen-patti": "@dev"
+    "gameply/teen-patti": "@dev",
+    "gameply/rummy-arena": "@dev"
   },
   "require-dev": {
     "fakerphp/faker": "^1.24",
