@@ -21,7 +21,7 @@ final class PokerHandEvaluator
 
     public static function evaluate(array $cards): array
     {
-        if (count($cards) !== 5) {
+        if (5 !== count($cards)) {
             throw new \InvalidArgumentException('A poker hand must contain exactly five cards.');
         }
 
@@ -40,15 +40,15 @@ final class PokerHandEvaluator
         rsort($pairRanks);
 
         $category = match (true) {
-            $flush && $straight && $straightHigh === 14 && $uniqueRanks === [14, 13, 12, 11, 10] => 'royal_flush',
+            $flush && $straight && 14 === $straightHigh && [14, 13, 12, 11, 10] === $uniqueRanks => 'royal_flush',
             $flush && $straight => 'straight_flush',
-            $frequencies === [4, 1] => 'four_of_a_kind',
-            $frequencies === [3, 2] => 'full_house',
+            [4, 1] === $frequencies => 'four_of_a_kind',
+            [3, 2] === $frequencies => 'full_house',
             $flush => 'flush',
             $straight => 'straight',
-            $frequencies === [3, 1, 1] => 'three_of_a_kind',
-            $frequencies === [2, 2, 1] => 'two_pair',
-            $frequencies === [2, 1, 1, 1] && $pairRanks[0] >= 11 => 'jacks_or_better',
+            [3, 1, 1] === $frequencies => 'three_of_a_kind',
+            [2, 2, 1] === $frequencies => 'two_pair',
+            [2, 1, 1, 1] === $frequencies && 11 <= $pairRanks[0] => 'jacks_or_better',
             default => 'high_card',
         };
 
@@ -73,11 +73,11 @@ final class PokerHandEvaluator
 
     private static function straightHigh(array $uniqueRanks): ?int
     {
-        if (count($uniqueRanks) !== 5) {
+        if (5 !== count($uniqueRanks)) {
             return null;
         }
 
-        if ($uniqueRanks === [14, 5, 4, 3, 2]) {
+        if ([14, 5, 4, 3, 2] === $uniqueRanks) {
             return 5;
         }
 
