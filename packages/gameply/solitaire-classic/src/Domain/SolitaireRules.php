@@ -162,6 +162,27 @@ final class SolitaireRules
         return $state;
     }
 
+    public static function hint(array $state): ?array
+    {
+        self::assertActive($state);
+        SolitaireStateValidator::assertState($state);
+
+        $moves = self::legalMoves($state);
+        if ($moves !== []) {
+            return $moves[0];
+        }
+
+        if ($state['stock'] !== []) {
+            return ['type' => 'draw', 'source' => 'stock'];
+        }
+
+        if ($state['waste'] !== []) {
+            return ['type' => 'recycle', 'source' => 'waste'];
+        }
+
+        return null;
+    }
+
     public static function isWon(array $state): bool
     {
         foreach ($state['foundations'] as $pile) {

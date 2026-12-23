@@ -62,4 +62,24 @@ final class SolitaireStateValidatorTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         SolitaireStateValidator::assertState($state);
     }
+    public function test_hint_suggests_stock_draw_when_no_card_move_exists(): void
+    {
+        $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
+
+        self::assertSame(
+            ['type' => 'draw', 'source' => 'stock'],
+            SolitaireRules::hint($state),
+        );
+        self::assertSame(0, $state['moves']);
+    }
+
+    public function test_hint_returns_null_when_no_move_or_stock_is_available(): void
+    {
+        $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
+        $state['stock'] = [];
+        $state['waste'] = [];
+
+        self::assertNull(SolitaireRules::hint($state));
+    }
+
 }
