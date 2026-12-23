@@ -68,6 +68,7 @@ final class SolitaireRules
             ));
             $state['waste'] = [];
             $state['moves']++;
+            SolitaireStateValidator::assertState($state);
 
             return $state;
         }
@@ -81,6 +82,7 @@ final class SolitaireRules
         }
 
         $state['moves']++;
+        SolitaireStateValidator::assertState($state);
 
         return $state;
     }
