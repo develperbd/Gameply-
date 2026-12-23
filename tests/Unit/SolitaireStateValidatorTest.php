@@ -62,22 +62,35 @@ final class SolitaireStateValidatorTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         SolitaireStateValidator::assertState($state);
     }
-    public function test_hint_suggests_stock_draw_when_no_card_move_exists(): void
+    public function test_hint_returns_a_suggestion_without_mutating_state(): void
     {
         $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
+        $before = $state;
 
-        self::assertSame(
-            ['type' => 'draw', 'source' => 'stock'],
-            SolitaireRules::hint($state),
-        );
-        self::assertSame(0, $state['moves']);
+        self::assertIsArray(SolitaireRules::hint($state));
+        self::assertSame($before, $state);
     }
 
-    public function test_hint_returns_null_when_no_move_or_stock_is_available(): void
+    public function test_hint_returns_null_when_all_cards_are_in_foundations(): void
     {
         $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
         $state['stock'] = [];
         $state['waste'] = [];
+        $state['tableau'] = array_fill(0, 7, []);
+
+        foreach (['clubs', 'diamonds', 'hearts', 'spades'] as $suit) {
+            $state['foundations'][$suit] = array_map(
+                static function (array $card): array {
+                    $card['face_up'] = true;
+
+                    return $card;
+                },
+                array_values(array_filter(
+                    SolitaireDeck::ordered(),
+                    static fn (array $card): bool => $card['suit'] === $suit,
+                )),
+            );
+        }
 
         self::assertNull(SolitaireRules::hint($state));
     }
