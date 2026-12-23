@@ -62,6 +62,18 @@ final class SolitaireStateValidator
                 if (! is_array($card) || ! isset($card['id'], $card['rank'], $card['suit'], $card['color'], $card['face_up'])) {
                     throw new InvalidArgumentException('The game contains a malformed card.');
                 }
+                $suit = $card['suit'];
+                $rank = $card['rank'];
+                if (! in_array($suit, self::SUITS, true) || ! is_int($rank) || $rank < 1 || $rank > 13) {
+                    throw new InvalidArgumentException('The game contains an invalid card identity.');
+                }
+                $expectedId = $suit.'-'.match ($rank) {
+                    1 => 'A', 11 => 'J', 12 => 'Q', 13 => 'K', default => (string) $rank,
+                };
+                $expectedColor = in_array($suit, ['hearts', 'diamonds'], true) ? 'red' : 'black';
+                if ($card['id'] !== $expectedId || $card['color'] !== $expectedColor || ! is_bool($card['face_up'])) {
+                    throw new InvalidArgumentException('The game contains an inconsistent card identity or face state.');
+                }
                 if (isset($cards[$card['id']])) {
                     throw new InvalidArgumentException('A physical card appears in more than one pile.');
                 }
