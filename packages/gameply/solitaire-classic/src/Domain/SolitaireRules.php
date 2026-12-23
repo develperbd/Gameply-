@@ -10,6 +10,8 @@ final class SolitaireRules
 {
     public static function newState(array $deck, string $drawMode): array
     {
+        SolitaireStateValidator::assertDeck($deck);
+
         if (! in_array($drawMode, ['draw-one', 'draw-three'], true)) {
             throw new InvalidArgumentException('Unsupported draw mode.');
         }
@@ -18,7 +20,10 @@ final class SolitaireRules
             throw new InvalidArgumentException('A game requires 52 unique physical cards.');
         }
 
-        $remaining = array_values($deck);
+        $remaining = array_map(static function (array $card): array {
+            $card['face_up'] = false;
+            return $card;
+        }, array_values($deck));
         $tableau = [];
 
         for ($column = 0; $column < 7; $column++) {
@@ -33,7 +38,7 @@ final class SolitaireRules
             $tableau[] = $pile;
         }
 
-        return [
+        $state = [
             'draw_mode' => $drawMode,
             'stock' => array_values($remaining),
             'waste' => [],
@@ -44,11 +49,16 @@ final class SolitaireRules
             'moves' => 0,
             'status' => 'active',
         ];
+
+        SolitaireStateValidator::assertState($state);
+
+        return $state;
     }
 
     public static function draw(array $state): array
     {
         self::assertActive($state);
+        SolitaireStateValidator::assertState($state);
 
         if ($state['stock'] === []) {
             if ($state['waste'] === []) {
@@ -65,6 +75,7 @@ final class SolitaireRules
             ));
             $state['waste'] = [];
             $state['moves']++;
+            SolitaireStateValidator::assertState($state);
 
             return $state;
         }
@@ -78,6 +89,7 @@ final class SolitaireRules
         }
 
         $state['moves']++;
+        SolitaireStateValidator::assertState($state);
 
         return $state;
     }
@@ -85,6 +97,7 @@ final class SolitaireRules
     public static function move(array $state, string $source, string $destination, ?string $cardId = null): array
     {
         self::assertActive($state);
+        SolitaireStateValidator::assertState($state);
         [$sourceType, $sourceIndex] = self::parsePile($source);
         [$destinationType, $destinationIndex] = self::parsePile($destination);
 
@@ -151,6 +164,7 @@ final class SolitaireRules
         if (self::isWon($state)) {
             $state['status'] = 'won';
         }
+        SolitaireStateValidator::assertState($state);
 
         return $state;
     }
@@ -242,6 +256,28 @@ final class SolitaireRules
         }
 
         return $moves;
+    }
+
+    public static function hint(array $state): ?array
+    {
+        if (($state['status'] ?? null) !== 'active') {
+            return null;
+        }
+
+        $moves = self::legalMoves($state);
+        if ($moves !== []) {
+            return $moves[0];
+        }
+
+        if (($state['stock'] ?? []) !== []) {
+            return ['type' => 'draw', 'source' => 'stock'];
+        }
+
+        if (($state['waste'] ?? []) !== []) {
+            return ['type' => 'recycle', 'source' => 'waste'];
+        }
+
+        return null;
     }
 
     private static function assertActive(array $state): void

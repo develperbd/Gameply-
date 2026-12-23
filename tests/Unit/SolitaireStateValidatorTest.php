@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Tests\\Unit;
+namespace Tests\Unit;
 
-use Gameply\\SolitaireClassic\\Domain\\SolitaireDeck;
-use Gameply\\SolitaireClassic\\Domain\\SolitaireRules;
-use Gameply\\SolitaireClassic\\Domain\\SolitaireStateValidator;
+use Gameply\SolitaireClassic\Domain\\SolitaireDeck;
+use Gameply\SolitaireClassic\Domain\\SolitaireRules;
+use Gameply\SolitaireClassic\Domain\\SolitaireStateValidator;
 use InvalidArgumentException;
-use PHPUnit\\Framework\\TestCase;
+use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/../../packages/gameply/solitaire-classic/src/Domain/SolitaireDeck.php';
 require_once __DIR__.'/../../packages/gameply/solitaire-classic/src/Domain/SolitaireStateValidator.php';
@@ -62,6 +62,7 @@ final class SolitaireStateValidatorTest extends TestCase
         $this->expectException(InvalidArgumentException::class);
         SolitaireStateValidator::assertState($state);
     }
+
     public function test_hint_returns_a_suggestion_without_mutating_state(): void
     {
         $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');

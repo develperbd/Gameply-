@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Gameply\\SolitaireClassic\\Domain;
+namespace Gameply\SolitaireClassic\Domain;
 
 use InvalidArgumentException;
 
