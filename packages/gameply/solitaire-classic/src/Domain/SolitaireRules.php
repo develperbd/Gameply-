@@ -14,9 +14,7 @@ final class SolitaireRules
             throw new InvalidArgumentException('Unsupported draw mode.');
         }
 
-        if (count($deck) !== 52 || count(array_unique(array_column($deck, 'id'))) !== 52) {
-            throw new InvalidArgumentException('A game requires 52 unique physical cards.');
-        }
+        SolitaireStateValidator::assertDeck($deck);
 
         $remaining = array_values($deck);
         $tableau = [];
@@ -35,7 +33,7 @@ final class SolitaireRules
 
         return [
             'draw_mode' => $drawMode,
-            'stock' => array_values($remaining),
+            'stock' => array_map(static function (array $card): array {\n                $card['face_up'] = false;\n\n                return $card;\n            }, array_values($remaining)),
             'waste' => [],
             'tableau' => $tableau,
             'foundations' => [
@@ -48,7 +46,7 @@ final class SolitaireRules
 
     public static function draw(array $state): array
     {
-        self::assertActive($state);
+        self::assertActive($state);\n        SolitaireStateValidator::assertState($state);
 
         if ($state['stock'] === []) {
             if ($state['waste'] === []) {
@@ -84,7 +82,7 @@ final class SolitaireRules
 
     public static function move(array $state, string $source, string $destination, ?string $cardId = null): array
     {
-        self::assertActive($state);
+        self::assertActive($state);\n        SolitaireStateValidator::assertState($state);
         [$sourceType, $sourceIndex] = self::parsePile($source);
         [$destinationType, $destinationIndex] = self::parsePile($destination);
 
@@ -151,8 +149,7 @@ final class SolitaireRules
         if (self::isWon($state)) {
             $state['status'] = 'won';
         }
-
-        return $state;
+        SolitaireStateValidator::assertState($state);\n\n        return $state;
     }
 
     public static function isWon(array $state): bool
