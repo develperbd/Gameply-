@@ -33,7 +33,11 @@ final class SolitaireRules
 
         return [
             'draw_mode' => $drawMode,
-            'stock' => array_map(static function (array $card): array {\n                $card['face_up'] = false;\n\n                return $card;\n            }, array_values($remaining)),
+            'stock' => array_map(static function (array $card): array {
+                $card['face_up'] = false;
+
+                return $card;
+            }, array_values($remaining)),
             'waste' => [],
             'tableau' => $tableau,
             'foundations' => [
@@ -46,7 +50,8 @@ final class SolitaireRules
 
     public static function draw(array $state): array
     {
-        self::assertActive($state);\n        SolitaireStateValidator::assertState($state);
+        self::assertActive($state);
+        SolitaireStateValidator::assertState($state);
 
         if ($state['stock'] === []) {
             if ($state['waste'] === []) {
@@ -82,7 +87,8 @@ final class SolitaireRules
 
     public static function move(array $state, string $source, string $destination, ?string $cardId = null): array
     {
-        self::assertActive($state);\n        SolitaireStateValidator::assertState($state);
+        self::assertActive($state);
+        SolitaireStateValidator::assertState($state);
         [$sourceType, $sourceIndex] = self::parsePile($source);
         [$destinationType, $destinationIndex] = self::parsePile($destination);
 
@@ -149,7 +155,9 @@ final class SolitaireRules
         if (self::isWon($state)) {
             $state['status'] = 'won';
         }
-        SolitaireStateValidator::assertState($state);\n\n        return $state;
+        SolitaireStateValidator::assertState($state);
+
+        return $state;
     }
 
     public static function isWon(array $state): bool
