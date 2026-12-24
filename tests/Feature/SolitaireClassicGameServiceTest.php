@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use Gameply\SolitaireClassic\Models\SolitaireGame;
 use App\Models\User;
+use Gameply\SolitaireClassic\Models\SolitaireGame;
 use Gameply\SolitaireClassic\Services\SolitaireGameService;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
@@ -112,7 +113,7 @@ final class SolitaireClassicGameServiceTest extends TestCase
     {
         $game = app(SolitaireGameService::class)->createGame('owner-1', 'draw-three');
 
-        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        $this->expectException(ModelNotFoundException::class);
         app(SolitaireGameService::class)->act($game, 'owner-2', 'draw', [], 'foreign-action', 1);
     }
 
