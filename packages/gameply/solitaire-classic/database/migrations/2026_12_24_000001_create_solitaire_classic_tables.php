@@ -49,6 +49,8 @@ return new class extends Migration
             $table->unsignedInteger('state_version');
             $table->char('before_hash', 64);
             $table->char('after_hash', 64);
+            $table->longText('before_state');
+            $table->longText('after_state');
             $table->json('metadata')->nullable();
             $table->timestamp('created_at')->useCurrent();
             $table->unique(['game_id', 'sequence'], 'solitaire_classic_move_sequence_unique');

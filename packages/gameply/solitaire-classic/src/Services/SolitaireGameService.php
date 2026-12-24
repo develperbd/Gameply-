@@ -334,6 +334,8 @@ final class SolitaireGameService
             'state_version' => $stateVersion,
             'before_hash' => hash('sha256', json_encode($before, JSON_THROW_ON_ERROR)),
             'after_hash' => hash('sha256', json_encode($after, JSON_THROW_ON_ERROR)),
+            'before_state' => $before,
+            'after_state' => $after,
             'metadata' => $metadata + ['payload_hash' => $payloadHash],
             'created_at' => now(),
         ]);

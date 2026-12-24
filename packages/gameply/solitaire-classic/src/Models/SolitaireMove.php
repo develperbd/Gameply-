@@ -18,6 +18,8 @@ final class SolitaireMove extends Model
     {
         return [
             'card_ids' => 'array',
+            'before_state' => 'encrypted:array',
+            'after_state' => 'encrypted:array',
             'metadata' => 'array',
             'created_at' => 'immutable_datetime',
         ];
