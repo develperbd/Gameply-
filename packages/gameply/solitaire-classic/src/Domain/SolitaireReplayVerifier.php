@@ -47,20 +47,34 @@ final class SolitaireReplayVerifier
                 $type = $move['action_type'] ?? null;
 
                 if ($type === 'draw' || $type === 'recycle') {
+                    $expectedCardIds = $type === 'recycle'
+                        ? array_column($current['waste'], 'id')
+                        : array_column(array_slice($current['waste'], 0), 'id');
                     $undoStack[] = $current;
-                    $current = SolitaireRules::draw($current);
+                    $next = SolitaireRules::draw($current);
+                    if ($type === 'draw') {
+                        $expectedCardIds = array_column(array_slice($next['waste'], count($current['waste'])), 'id');
+                    }
+                    if (($move['card_ids'] ?? []) !== $expectedCardIds) {
+                        return ['valid' => false, 'reason' => 'draw_card_list_mismatch', 'verified_moves' => $verifiedMoves];
+                    }
+                    $current = $next;
                 } elseif ($type === 'move') {
                     $cardIds = $move['card_ids'] ?? [];
                     if (! is_array($cardIds) || ! isset($cardIds[0])) {
                         return ['valid' => false, 'reason' => 'move_card_missing', 'verified_moves' => $verifiedMoves];
                     }
                     $undoStack[] = $current;
-                    $current = SolitaireRules::move(
+                    $next = SolitaireRules::move(
                         $current,
                         (string) $move['source'],
                         (string) $move['destination'],
                         (string) $cardIds[0],
                     );
+                    if ($cardIds !== self::cardsAddedToDestination($current, $next, (string) $move['destination'])) {
+                        return ['valid' => false, 'reason' => 'move_card_list_mismatch', 'verified_moves' => $verifiedMoves];
+                    }
+                    $current = $next;
                 } elseif ($type === 'undo') {
                     if ($undoStack === []) {
                         return ['valid' => false, 'reason' => 'invalid_undo_sequence', 'verified_moves' => $verifiedMoves];
@@ -94,6 +108,19 @@ final class SolitaireReplayVerifier
         } catch (Throwable) {
             return ['valid' => false, 'reason' => 'replay_validation_failed'];
         }
+    }
+
+    private static function cardsAddedToDestination(array $before, array $after, string $destination): array
+    {
+        [$type, $index] = explode(':', $destination, 2);
+        $beforePile = $type === 'foundation'
+            ? ($before['foundations'][$index] ?? [])
+            : ($before['tableau'][(int) $index] ?? []);
+        $afterPile = $type === 'foundation'
+            ? ($after['foundations'][$index] ?? [])
+            : ($after['tableau'][(int) $index] ?? []);
+
+        return array_column(array_slice($afterPile, count($beforePile)), 'id');
     }
 
     private static function sameState(array $left, array $right): bool

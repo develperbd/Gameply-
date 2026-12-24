@@ -39,6 +39,8 @@ php artisan vendor:publish --tag=solitaire-classic-config
 - `GET /solitaire-classic/games/{game}`
 - `POST /solitaire-classic/games/{game}/actions`
 - `GET /solitaire-classic/games/{game}/hint`
+- `GET /solitaire-classic/games/{game}/replay` (completed games only)
+- `POST /solitaire-classic/games/{game}/restart`
 - `POST /solitaire-classic/games/{game}/undo`
 - `POST /solitaire-classic/games/{game}/abandon`
 - `GET /solitaire-classic/statistics`
