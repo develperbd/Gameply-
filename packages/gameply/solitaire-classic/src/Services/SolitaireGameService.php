@@ -254,6 +254,7 @@ final class SolitaireGameService
                     ->where('draw_mode', $source->draw_mode)
                     ->update([
                         'games_abandoned' => DB::raw('games_abandoned + 1'),
+                        'total_moves' => DB::raw('total_moves + '.(int) $source->moves_count),
                         'total_seconds' => DB::raw('total_seconds + '.$elapsed),
                         'updated_at' => now(),
                     ]);
@@ -330,6 +331,7 @@ final class SolitaireGameService
                 ->where('draw_mode', $locked->draw_mode)
                 ->update([
                     'games_abandoned' => DB::raw('games_abandoned + 1'),
+                    'total_moves' => DB::raw('total_moves + '.(int) $locked->moves_count),
                     'total_seconds' => DB::raw('total_seconds + '.(int) $locked->elapsed_seconds),
                     'updated_at' => now(),
                 ]);

@@ -112,7 +112,7 @@
         const draw=$('draw');draw.replaceChildren();
         if(s.stock_count>0){draw.appendChild(backNode());draw.disabled=false;draw.setAttribute('aria-label','Draw from stock');}
         else{draw.textContent=s.waste.length?'↻':'—';draw.disabled=!s.waste.length;draw.setAttribute('aria-label',s.waste.length?'Recycle waste to stock':'Empty stock');}
-        $('draw').classList.toggle('hint',hintCard?.type==='draw'||hintCard?.type==='recycle'&&hintCard?.source==='stock');
+        $('draw').classList.toggle('hint',hintCard?.type==='draw'||hintCard?.type==='recycle');
         const waste=$('wastePile');waste.classList.toggle('hint-target',hintCard?.source==='waste'&&hintCard?.type==='recycle');waste.querySelectorAll('.playing-card').forEach(n=>n.remove());
         if(s.waste.length){const visible=s.waste.slice(-3);visible.forEach((card,index)=>{const node=cardNode(card,{source:'waste:0'});node.style.position='absolute';node.style.left=(index*8)+'px';node.style.top='0';node.style.width='100%';node.style.zIndex=String(index+1);node.disabled=index!==visible.length-1;waste.appendChild(node);});}
         document.querySelectorAll('[data-pile^="foundation:"]').forEach(pile=>{
