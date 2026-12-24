@@ -111,7 +111,7 @@ final class SolitaireGameService
             $existing = $this->existingMove($locked, $idempotencyKey, $payloadHash);
 
             if ($existing !== null) {
-                return $locked->refresh();
+                return $this->resultForExistingMove($locked, $existing);
             }
 
             $this->assertActiveVersion($locked, $stateVersion);
@@ -439,9 +439,27 @@ final class SolitaireGameService
             'after_hash' => hash('sha256', json_encode($after, JSON_THROW_ON_ERROR)),
             'before_state' => $before,
             'after_state' => $after,
-            'metadata' => $metadata + ['payload_hash' => $payloadHash],
+            'metadata' => $metadata + [
+                'payload_hash' => $payloadHash,
+                'moves_count' => (int) $game->moves_count,
+                'status' => (string) $game->status,
+                'elapsed_seconds' => (int) $game->elapsed_seconds,
+            ],
             'created_at' => now(),
         ]);
+    }
+
+    private function resultForExistingMove(SolitaireGame $current, SolitaireMove $move): SolitaireGame
+    {
+        $result = clone $current;
+        $result->setAttribute('state', $move->after_state);
+        $result->setAttribute('state_version', (int) $move->state_version + 1);
+        $result->setAttribute('snapshot_sequence', (int) $move->sequence);
+        $result->setAttribute('moves_count', (int) ($move->metadata['moves_count'] ?? $move->after_state['moves'] ?? 0));
+        $result->setAttribute('status', (string) ($move->metadata['status'] ?? $move->after_state['status'] ?? 'active'));
+        $result->setAttribute('elapsed_seconds', (int) ($move->metadata['elapsed_seconds'] ?? $current->elapsed_seconds));
+
+        return $result;
     }
 
     private function existingMove(SolitaireGame $game, string $key, string $payloadHash): ?SolitaireMove

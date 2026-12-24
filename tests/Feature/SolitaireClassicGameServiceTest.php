@@ -51,6 +51,20 @@ final class SolitaireClassicGameServiceTest extends TestCase
         self::assertSame('active', $undone->status);
     }
 
+    public function test_idempotent_retry_returns_the_original_transition_state(): void
+    {
+        $service = app(SolitaireGameService::class);
+        $game = $service->createGame('player-105', 'draw-one');
+
+        $first = $service->act($game, 'player-105', 'draw', [], 'retry-draw-key', 1);
+        $retry = $service->act($first, 'player-105', 'draw', [], 'retry-draw-key', 1);
+
+        self::assertSame($first->state, $retry->state);
+        self::assertSame($first->state_version, $retry->state_version);
+        self::assertSame($first->moves_count, $retry->moves_count);
+        self::assertSame(1, SolitaireGame::query()->where('player_id', 'player-105')->first()->moves_count);
+    }
+
     public function test_same_idempotency_key_cannot_be_reused_for_a_different_action(): void
     {
         $service = app(SolitaireGameService::class);
