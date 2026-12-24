@@ -43,10 +43,10 @@
                 <div class="pile" id="wastePile"><span class="pile-label">WASTE</span></div>
             </div>
             <div class="pile-group right" id="foundations">
-                <div class="pile" data-pile="foundation:clubs" role="button" tabindex="0" aria-label="Clubs foundation"><span class="empty-foundation">♣</span><span class="pile-label">CLUBS</span></div>
-                <div class="pile" data-pile="foundation:diamonds" role="button" tabindex="0" aria-label="Diamonds foundation"><span class="empty-foundation">♦</span><span class="pile-label">DIAMONDS</span></div>
-                <div class="pile" data-pile="foundation:hearts" role="button" tabindex="0" aria-label="Hearts foundation"><span class="empty-foundation">♥</span><span class="pile-label">HEARTS</span></div>
-                <div class="pile" data-pile="foundation:spades" role="button" tabindex="0" aria-label="Spades foundation"><span class="empty-foundation">♠</span><span class="pile-label">SPADES</span></div>
+                <div class="pile" data-pile="foundation:clubs" role="group" tabindex="0" aria-label="Clubs foundation. Press Enter or Space to move the selected card here."><span class="empty-foundation">♣</span><span class="pile-label">CLUBS</span></div>
+                <div class="pile" data-pile="foundation:diamonds" role="group" tabindex="0" aria-label="Diamonds foundation. Press Enter or Space to move the selected card here."><span class="empty-foundation">♦</span><span class="pile-label">DIAMONDS</span></div>
+                <div class="pile" data-pile="foundation:hearts" role="group" tabindex="0" aria-label="Hearts foundation. Press Enter or Space to move the selected card here."><span class="empty-foundation">♥</span><span class="pile-label">HEARTS</span></div>
+                <div class="pile" data-pile="foundation:spades" role="group" tabindex="0" aria-label="Spades foundation. Press Enter or Space to move the selected card here."><span class="empty-foundation">♠</span><span class="pile-label">SPADES</span></div>
             </div>
         </div>
         <div class="tableau" id="tableau">
