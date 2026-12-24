@@ -43,10 +43,10 @@
                 <div class="pile" id="wastePile"><span class="pile-label">WASTE</span></div>
             </div>
             <div class="pile-group right" id="foundations">
-                <div class="pile" data-pile="foundation:clubs" aria-label="Clubs foundation"><span class="empty-foundation">♣</span><span class="pile-label">CLUBS</span></div>
-                <div class="pile" data-pile="foundation:diamonds" aria-label="Diamonds foundation"><span class="empty-foundation">♦</span><span class="pile-label">DIAMONDS</span></div>
-                <div class="pile" data-pile="foundation:hearts" aria-label="Hearts foundation"><span class="empty-foundation">♥</span><span class="pile-label">HEARTS</span></div>
-                <div class="pile" data-pile="foundation:spades" aria-label="Spades foundation"><span class="empty-foundation">♠</span><span class="pile-label">SPADES</span></div>
+                <div class="pile" data-pile="foundation:clubs" role="button" tabindex="0" aria-label="Clubs foundation"><span class="empty-foundation">♣</span><span class="pile-label">CLUBS</span></div>
+                <div class="pile" data-pile="foundation:diamonds" role="button" tabindex="0" aria-label="Diamonds foundation"><span class="empty-foundation">♦</span><span class="pile-label">DIAMONDS</span></div>
+                <div class="pile" data-pile="foundation:hearts" role="button" tabindex="0" aria-label="Hearts foundation"><span class="empty-foundation">♥</span><span class="pile-label">HEARTS</span></div>
+                <div class="pile" data-pile="foundation:spades" role="button" tabindex="0" aria-label="Spades foundation"><span class="empty-foundation">♠</span><span class="pile-label">SPADES</span></div>
             </div>
         </div>
         <div class="tableau" id="tableau">
@@ -108,7 +108,8 @@
         const suit=document.createElement('span');suit.className='suit';suit.textContent=suits[card.suit];
         const bottom=document.createElement('span');bottom.className='rank bottom';bottom.textContent=card.rank_label;
         button.append(rank,suit,bottom);
-        if(selected?.card_id===card.id)button.classList.add('selected');
+        if(selected?.card_id===card.id){button.classList.add('selected');button.setAttribute('aria-pressed','true');}
+        else button.setAttribute('aria-pressed','false');
         if(hintCard?.card_id===card.id)button.classList.add('hint');
         return button;
     }
@@ -135,7 +136,7 @@
         const tableau=$('tableau');tableau.replaceChildren();
         s.tableau.forEach((pile,index)=>{
             const column=document.createElement('div');column.className='column';column.dataset.pile='tableau:'+index;column.classList.toggle('hint-target',hintCard?.destination==='tableau:'+index);
-            if(!pile.length){const empty=document.createElement('div');empty.className='pile';empty.dataset.pile='tableau:'+index;empty.setAttribute('aria-label','Empty tableau column '+(index+1));column.appendChild(empty);}
+            if(!pile.length){const empty=document.createElement('div');empty.className='pile';empty.dataset.pile='tableau:'+index;empty.setAttribute('aria-label','Empty tableau column '+(index+1));empty.setAttribute('role','button');empty.setAttribute('tabindex','0');column.appendChild(empty);}
             pile.forEach((card,cardIndex)=>{
                 const wrapper=document.createElement('div');wrapper.className='card';wrapper.style.zIndex=String(cardIndex+1);
                 if(card.face_up){const node=cardNode(card,{source:'tableau:'+index});node.style.width='100%';wrapper.appendChild(node);}
@@ -261,18 +262,25 @@
     $('newGame').addEventListener('click',start);$('restart').addEventListener('click',restart);
     $('draw').addEventListener('click',()=>{if(!game)return;act('draw');});
     $('undo').addEventListener('click',undo);$('hint').addEventListener('click',hint);$('abandon').addEventListener('click',abandon);$('closeReplay').addEventListener('click',()=>{$('replayDetails').hidden=true;});
+    function moveSelectedToPile(pile){
+        if(!pile||!selected||selected.source===pile.dataset.pile)return;
+        if(selected.source.startsWith('foundation:')){announce('A foundation card can only move back to a tableau column.');return;}
+        act('move',{source:selected.source,destination:pile.dataset.pile,card_id:selected.card_id});
+    }
+    function activatePileWithKeyboard(event){
+        if(event.key!=='Enter'&&event.key!==' ')return;
+        const pile=event.target.closest('[data-pile]');if(!pile)return;
+        event.preventDefault();moveSelectedToPile(pile);
+    }
     $('tableau').addEventListener('click',event=>{
         const card=event.target.closest('[data-card-id]');
         if(card){onCardClick(event);return;}
-        const column=event.target.closest('[data-pile]');
-        if(column&&selected)act('move',{source:selected.source,destination:column.dataset.pile,card_id:selected.card_id});
+        moveSelectedToPile(event.target.closest('[data-pile]'));
     });
+    $('tableau').addEventListener('keydown',activatePileWithKeyboard);
     $('wastePile').addEventListener('click',onCardClick);
-    $('foundations').addEventListener('click',event=>{
-        const pile=event.target.closest('[data-pile]');if(!pile||!selected||selected.source===pile.dataset.pile)return;
-        if(selected.source.startsWith('foundation:')){announce('A foundation card can only move back to a tableau column.');return;}
-        act('move',{source:selected.source,destination:pile.dataset.pile,card_id:selected.card_id});
-    });
+    $('foundations').addEventListener('click',event=>moveSelectedToPile(event.target.closest('[data-pile]')));
+    $('foundations').addEventListener('keydown',activatePileWithKeyboard);
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&selected){selected=null;render();}});
     load().catch(error=>announce(error.message,true));
 })();
