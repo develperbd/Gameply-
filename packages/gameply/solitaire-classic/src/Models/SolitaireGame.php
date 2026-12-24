@@ -19,6 +19,7 @@ final class SolitaireGame extends Model
             'nonce' => 'encrypted',
             'state' => 'encrypted:array',
             'initial_state' => 'encrypted:array',
+            'allow_foundation_return' => 'boolean',
             'moves_count' => 'integer',
             'state_version' => 'integer',
             'snapshot_sequence' => 'integer',

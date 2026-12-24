@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('player_id', 128)->index();
             $table->string('status', 16)->index();
             $table->string('draw_mode', 12);
+            $table->boolean('allow_foundation_return')->default(false);
             $table->longText('deck');
             $table->longText('state');
             $table->longText('initial_state');

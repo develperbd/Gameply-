@@ -169,7 +169,7 @@ final class SolitaireController
             $moves->all(),
             $game->state,
             $game->commitment,
-            (bool) config('solitaire-classic.allow_foundation_return', false),
+            (bool) $game->allow_foundation_return,
         );
 
         return response()->json([
@@ -213,6 +213,7 @@ final class SolitaireController
             'uuid' => $game->uuid,
             'status' => $game->status,
             'draw_mode' => $game->draw_mode,
+            'allow_foundation_return' => (bool) $game->allow_foundation_return,
             'state' => [
                 'draw_mode' => $state['draw_mode'],
                 'stock_count' => count($state['stock']),

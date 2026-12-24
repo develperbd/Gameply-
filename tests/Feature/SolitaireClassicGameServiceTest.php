@@ -48,6 +48,7 @@ final class SolitaireClassicGameServiceTest extends TestCase
 
         self::assertSame('active', $game->status);
         self::assertSame('draw-one', $game->draw_mode);
+        self::assertFalse($game->allow_foundation_return);
         self::assertCount(52, $game->deck);
         self::assertCount(24, $game->state['stock']);
         self::assertCount(7, $game->state['tableau']);

@@ -62,6 +62,7 @@ final class SolitaireGameService
                 'player_id' => $playerId,
                 'status' => 'active',
                 'draw_mode' => $drawMode,
+                'allow_foundation_return' => (bool) config('solitaire-classic.allow_foundation_return', false),
                 'deck' => $deck,
                 'state' => $state,
                 'initial_state' => $state,
@@ -140,7 +141,7 @@ final class SolitaireGameService
                 if (! is_string($source) || ! is_string($destination) || ! is_string($cardId)) {
                     throw ValidationException::withMessages(['move' => 'A source, destination and card ID are required.']);
                 }
-                $after = SolitaireRules::move($before, $source, $destination, $cardId, (bool) config('solitaire-classic.allow_foundation_return', false));
+                $after = SolitaireRules::move($before, $source, $destination, $cardId, (bool) $locked->allow_foundation_return);
                 $cardIds = $this->cardsAddedToDestination($before, $after, $destination);
             } else {
                 throw ValidationException::withMessages(['action' => 'Unsupported Solitaire action.']);
@@ -279,6 +280,7 @@ final class SolitaireGameService
                 'player_id' => $playerId,
                 'status' => 'active',
                 'draw_mode' => $drawMode,
+                'allow_foundation_return' => (bool) $source->allow_foundation_return,
                 'deck' => $deck,
                 'state' => $state,
                 'initial_state' => $state,
@@ -351,7 +353,7 @@ final class SolitaireGameService
             return null;
         }
 
-        return SolitaireRules::hint($owned->state, (bool) config('solitaire-classic.allow_foundation_return', false));
+        return SolitaireRules::hint($owned->state, (bool) $owned->allow_foundation_return);
     }
 
     private function cardsAddedToDestination(array $before, array $after, string $destination): array

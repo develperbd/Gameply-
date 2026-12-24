@@ -18,7 +18,7 @@
         @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
     </style>
 </head>
-<body data-foundation-return="{{ config('solitaire-classic.allow_foundation_return') ? '1' : '0' }}">
+<body>
 <main class="shell">
     <header class="top">
         <div class="brand"><div class="mark">♠</div><div><h1>SOLITAIRE CLASSIC</h1><small>Klondike · Draw 1 / Draw 3</small></div></div>
@@ -81,7 +81,7 @@
 (() => {
     const csrf=document.querySelector('meta[name="csrf-token"]').content;
     const root='/solitaire-classic';
-    const allowFoundationReturn=document.body.dataset.foundationReturn==='1';
+    let allowFoundationReturn=false;
     const suits={clubs:'♣',diamonds:'♦',hearts:'♥',spades:'♠'};
     const $=id=>document.getElementById(id);
     let game=null,selected=null,hintCard=null,startedAt=null,timerHandle=null,busy=false;
@@ -110,6 +110,7 @@
     function render(){
         if(!game)return;
         const s=game.state;
+        allowFoundationReturn=!!game.allow_foundation_return;
         const draw=$('draw');draw.replaceChildren();
         if(s.stock_count>0){draw.appendChild(backNode());draw.disabled=false;draw.setAttribute('aria-label','Draw from stock');}
         else{draw.textContent=s.waste.length?'↻':'—';draw.disabled=!s.waste.length;draw.setAttribute('aria-label',s.waste.length?'Recycle waste to stock':'Empty stock');}
