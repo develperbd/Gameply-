@@ -188,6 +188,38 @@ final class SolitaireStateValidatorTest extends TestCase
         SolitaireStateValidator::assertState($state);
     }
 
+    public function test_top_foundation_card_can_move_back_to_a_valid_tableau_pile(): void
+    {
+        $state = $this->stateWithTableau([
+            0 => [
+                ['diamonds-2', true],
+            ],
+        ]);
+        $state = $this->moveStockCardToWaste($state, 'clubs-A');
+        $state = SolitaireRules::move($state, 'waste:0', 'foundation:clubs', 'clubs-A');
+
+        $legalMoves = SolitaireRules::legalMoves($state);
+        self::assertContains('foundation:clubs', array_column($legalMoves, 'source'));
+
+        $state = SolitaireRules::move($state, 'foundation:clubs', 'tableau:0', 'clubs-A');
+
+        self::assertSame('clubs-A', $state['tableau'][0][1]['id']);
+        self::assertSame([], $state['foundations']['clubs']);
+        SolitaireStateValidator::assertState($state);
+    }
+
+    public function test_only_the_top_foundation_card_can_be_moved(): void
+    {
+        $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
+        $state = $this->moveStockCardToWaste($state, 'clubs-A');
+        $state = SolitaireRules::move($state, 'waste:0', 'foundation:clubs', 'clubs-A');
+        $state = $this->moveStockCardToWaste($state, 'clubs-2');
+        $state = SolitaireRules::move($state, 'waste:0', 'foundation:clubs', 'clubs-2');
+
+        $this->expectException(InvalidArgumentException::class);
+        SolitaireRules::move($state, 'foundation:clubs', 'tableau:0', 'clubs-A');
+    }
+
     public function test_foundation_rejects_a_card_of_another_suit(): void
     {
         $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
