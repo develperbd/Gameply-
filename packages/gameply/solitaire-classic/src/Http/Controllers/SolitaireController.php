@@ -183,7 +183,7 @@ final class SolitaireController
                 'commitment' => $game->commitment,
                 'moves' => $moves->map(static fn (SolitaireMove $move): array => [
                     'sequence' => $move->sequence,
-                    'action' => $move->action_type,
+                    'action_type' => $move->action_type,
                     'source' => $move->source,
                     'destination' => $move->destination,
                     'card_ids' => $move->card_ids,
