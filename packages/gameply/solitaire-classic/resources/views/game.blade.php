@@ -254,7 +254,7 @@
         if(selected){
             if(selected.source===source){selected=null;render();return;}
             if(source.startsWith('waste:')){announce('Cards cannot be moved onto the waste pile.');return;}
-            if(source.startsWith('foundation:'))return;
+            if(source.startsWith('foundation:')){moveSelectedToPile(card.closest('[data-pile]'));return;}
             act('move',{source:selected.source,destination:source,card_id:selected.card_id});return;
         }
         selected={source,card_id:cardId};render();
