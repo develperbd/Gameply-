@@ -74,6 +74,27 @@ final class SolitaireClassicGameServiceTest extends TestCase
         app(SolitaireGameService::class)->act($game, 'owner-2', 'draw', [], 'foreign-action', 1);
     }
 
+    public function test_restart_reuses_the_same_deal_with_a_new_game_identity(): void
+    {
+        $service = app(SolitaireGameService::class);
+        $game = $service->createGame('player-104', 'draw-three');
+        $deck = $game->deck;
+        $drawn = $service->act($game, 'player-104', 'draw', [], 'restart-test-draw', 1);
+
+        $restarted = $service->restart($drawn, 'player-104', 2);
+
+        self::assertSame($deck, $restarted->deck);
+        self::assertNotSame($game->uuid, $restarted->uuid);
+        self::assertNotSame($game->commitment, $restarted->commitment);
+        self::assertSame('active', $restarted->status);
+        self::assertSame(1, $restarted->state_version);
+        self::assertSame([], $restarted->state['waste']);
+        self::assertDatabaseHas('solitaire_classic_games', [
+            'id' => $game->getKey(),
+            'status' => 'abandoned',
+        ]);
+    }
+
     public function test_game_creation_rejects_a_second_active_game(): void
     {
         $service = app(SolitaireGameService::class);

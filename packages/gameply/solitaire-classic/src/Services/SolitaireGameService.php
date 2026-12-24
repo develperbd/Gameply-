@@ -230,7 +230,7 @@ final class SolitaireGameService
             $otherActive = SolitaireGame::query()
                 ->where('player_id', $playerId)
                 ->where('status', 'active')
-                ->whereKeyNot($source->getKey())
+                ->where('id', '<>', $source->getKey())
                 ->lockForUpdate()
                 ->exists();
 
@@ -255,6 +255,14 @@ final class SolitaireGameService
                         'total_seconds' => DB::raw('total_seconds + '.$elapsed),
                         'updated_at' => now(),
                     ]);
+            }
+
+            $created = SolitaireGame::query()
+                ->where('player_id', $playerId)
+                ->where('created_at', '>=', now()->subHour())
+                ->count();
+            if ($created >= (int) config('solitaire-classic.max_games_per_hour', 20)) {
+                throw ValidationException::withMessages(['game' => 'You have reached the new-game limit. Try again later.']);
             }
 
             $deck = $source->deck;
