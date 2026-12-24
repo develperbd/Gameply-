@@ -258,7 +258,7 @@ final class SolitaireClassicGameServiceTest extends TestCase
 
         $response->assertUnprocessable()
             ->assertJsonMissingPath('errors.source')
-            ->assertJsonPath('errors.move.0', 'The selected card is not available in that pile.');
+            ->assertJsonPath('errors.move.0', 'The selected card is not available.');
     }
 
     private function createUser(string $username): User
