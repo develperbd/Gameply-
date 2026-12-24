@@ -236,7 +236,8 @@ final class SolitaireClassicGameServiceTest extends TestCase
             ->assertSee('role="group" tabindex="0" aria-label="Clubs foundation. Press Enter or Space to move the selected card here."', false)
             ->assertSee('role="group" tabindex="0" aria-label="Spades foundation. Press Enter or Space to move the selected card here."', false)
             ->assertSee("empty.setAttribute('role','button')", false)
-            ->assertSee("button.setAttribute('aria-pressed','true')", false);
+            ->assertSee("button.setAttribute('aria-pressed','true')", false)
+            ->assertSee("if(card){onCardClick(event);return;}", false);
     }
 
     private function createUser(string $username): User
