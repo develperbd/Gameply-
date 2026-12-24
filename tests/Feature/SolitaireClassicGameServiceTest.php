@@ -233,8 +233,8 @@ final class SolitaireClassicGameServiceTest extends TestCase
         $response = $this->actingAs($user)->get('/solitaire-classic');
 
         $response->assertOk()
-            ->assertSee('role="button" tabindex="0" aria-label="Clubs foundation"', false)
-            ->assertSee('role="button" tabindex="0" aria-label="Spades foundation"', false)
+            ->assertSee('role="group" tabindex="0" aria-label="Clubs foundation. Press Enter or Space to move the selected card here."', false)
+            ->assertSee('role="group" tabindex="0" aria-label="Spades foundation. Press Enter or Space to move the selected card here."', false)
             ->assertSee("empty.setAttribute('role','button')", false)
             ->assertSee("button.setAttribute('aria-pressed','true')", false);
     }
