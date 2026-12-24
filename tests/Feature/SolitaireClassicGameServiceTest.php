@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use Gameply\SolitaireClassic\Models\SolitaireGame;
+use Gameply\SolitaireClassic\Models\SolitaireSnapshot;
+use Gameply\SolitaireClassic\Services\SolitaireGameService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
+
+final class SolitaireClassicGameServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_new_game_persists_encrypted_state_and_initial_snapshot(): void
+    {
+        $game = app(SolitaireGameService::class)->createGame('player-100', 'draw-one');
+
+        self::assertSame('active', $game->status);
+        self::assertSame('draw-one', $game->draw_mode);
+        self::assertCount(52, $game->deck);
+        self::assertCount(24, $game->state['stock']);
+        self::assertCount(7, $game->state['tableau']);
+        self::assertSame(64, strlen($game->commitment));
+        self::assertSame(1, $game->snapshot_sequence);
+        self::assertDatabaseHas('solitaire_classic_snapshots', [
+            'game_id' => $game->getKey(),
+            'sequence' => 1,
+        ]);
+    }
+
+    public function test_draw_action_is_versioned_and_can_be_undone_without_card_loss(): void
+    {
+        $service = app(SolitaireGameService::class);
+        $game = $service->createGame('player-101', 'draw-one');
+
+        $drawn = $service->act($game, 'player-101', 'draw', [], 'draw-action-1', 1);
+
+        self::assertCount(23, $drawn->state['stock']);
+        self::assertCount(1, $drawn->state['waste']);
+        self::assertSame(2, $drawn->state_version);
+        self::assertSame(1, $drawn->moves_count);
+
+        $undone = $service->undo($drawn, 'player-101', 'undo-action-1', 2);
+
+        self::assertCount(24, $undone->state['stock']);
+        self::assertSame([], $undone->state['waste']);
+        self::assertSame(3, $undone->state_version);
+        self::assertSame(0, $undone->moves_count);
+        self::assertSame('active', $undone->status);
+    }
+
+    public function test_same_idempotency_key_cannot_be_reused_for_a_different_action(): void
+    {
+        $service = app(SolitaireGameService::class);
+        $game = $service->createGame('player-102', 'draw-one');
+
+        $service->act($game, 'player-102', 'draw', [], 'stable-action-key', 1);
+
+        $this->expectException(ValidationException::class);
+        $service->act($game, 'player-102', 'move', [
+            'source' => 'waste:0',
+            'destination' => 'tableau:0',
+            'card_id' => 'clubs-A',
+        ], 'stable-action-key', 2);
+    }
+
+    public function test_a_different_player_cannot_read_or_change_another_players_game(): void
+    {
+        $game = app(SolitaireGameService::class)->createGame('owner-1', 'draw-three');
+
+        $this->expectException(\Illuminate\Database\Eloquent\ModelNotFoundException::class);
+        app(SolitaireGameService::class)->act($game, 'owner-2', 'draw', [], 'foreign-action', 1);
+    }
+
+    public function test_game_creation_rejects_a_second_active_game(): void
+    {
+        $service = app(SolitaireGameService::class);
+        $service->createGame('player-103', 'draw-one');
+
+        $this->expectException(ValidationException::class);
+        $service->createGame('player-103', 'draw-three');
+    }
+}
