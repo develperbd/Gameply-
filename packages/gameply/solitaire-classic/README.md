@@ -58,7 +58,7 @@ Do not run that rollback if player data must be retained.
 
 ## Data and privacy
 
-The deck, game state, and initial state are encrypted with Laravel's encrypted array cast. The browser receives only the stock count until completion. Move records contain hashes and metadata, not stock order. Uninstalling the package does not automatically delete game data; remove its tables only after a separately approved backup and data-retention review.
+The deck, game state, initial state, nonce, and move transition snapshots are encrypted at rest with Laravel encrypted casts. The browser receives only the stock count and face-down tableau placeholders until completion; hidden card identities and stock order are not sent to the client. Move records also retain transition hashes for replay verification. The SHA-256 commitment proves that the revealed deck matches the deck committed for that game; it does not independently prove that the shuffle was audited or unbiased. Uninstalling the package does not automatically delete game data; remove its tables only after a separately approved backup and data-retention review.
 
 ## Release status
 
