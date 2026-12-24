@@ -211,15 +211,19 @@ final class SolitaireClassicGameServiceTest extends TestCase
     {
         $user = $this->createUser('solitaire-replay');
         $service = app(SolitaireGameService::class);
-        $game = $service->createGame((string) $user->getAuthIdentifier(), 'draw-one');
-        $completed = $service->abandon($game, (string) $user->getAuthIdentifier(), 1);
+        $playerId = (string) $user->getAuthIdentifier();
+        $game = $service->createGame($playerId, 'draw-one');
+        $game = $service->act($game, $playerId, 'draw', [], 'replay-draw-1', 1);
+        $completed = $service->abandon($game, $playerId, 2);
 
         $response = $this->actingAs($user)->getJson('/solitaire-classic/games/'.$completed->getKey().'/replay');
 
         $response->assertOk()
             ->assertJsonPath('verification.valid', true)
-            ->assertJsonPath('verification.verified_moves', 0)
-            ->assertJsonPath('verification.won', false);
+            ->assertJsonPath('verification.verified_moves', 1)
+            ->assertJsonPath('verification.won', false)
+            ->assertJsonPath('data.moves.0.action_type', 'draw')
+            ->assertJsonMissingPath('data.moves.0.action');
     }
 
     private function createUser(string $username): User
