@@ -34,7 +34,7 @@ final class SolitaireController
             ->whereIn('status', ['won', 'abandoned'])
             ->latest('id')
             ->limit(10)
-            ->get(['id', 'uuid', 'status', 'draw_mode', 'moves_count', 'elapsed_seconds', 'resolved_at']);
+            ->get(['id', 'uuid', 'status', 'draw_mode', 'moves_count', 'elapsed_seconds', 'state_version', 'resolved_at']);
 
         return response()->json([
             'data' => $game === null ? null : $this->present($game),
