@@ -185,6 +185,43 @@ final class SolitaireClassicGameServiceTest extends TestCase
         $service->createGame('player-103', 'draw-three');
     }
 
+    public function test_create_endpoint_ignores_client_supplied_ownership_and_game_state(): void
+    {
+        $user = $this->createUser('solitaire-mass-assignment');
+
+        $response = $this->actingAs($user)->postJson('/solitaire-classic/games', [
+            'draw_mode' => 'draw-one',
+            'player_id' => 'attacker-controlled-player',
+            'status' => 'won',
+            'deck' => [['id' => 'forged-card']],
+            'state' => ['status' => 'won'],
+            'moves_count' => 999,
+        ]);
+
+        $response->assertCreated();
+        $game = SolitaireGame::query()->where('uuid', $response->json('data.uuid'))->firstOrFail();
+
+        self::assertSame((string) $user->getAuthIdentifier(), (string) $game->player_id);
+        self::assertSame('active', $game->status);
+        self::assertCount(52, $game->deck);
+        self::assertSame(0, $game->moves_count);
+    }
+
+    public function test_completed_game_replay_endpoint_verifies_commitment_and_initial_state(): void
+    {
+        $user = $this->createUser('solitaire-replay');
+        $service = app(SolitaireGameService::class);
+        $game = $service->createGame((string) $user->getAuthIdentifier(), 'draw-one');
+        $completed = $service->abandon($game, (string) $user->getAuthIdentifier(), 1);
+
+        $response = $this->actingAs($user)->getJson('/solitaire-classic/games/'.$completed->getKey().'/replay');
+
+        $response->assertOk()
+            ->assertJsonPath('verification.valid', true)
+            ->assertJsonPath('verification.verified_moves', 0)
+            ->assertJsonPath('verification.won', false);
+    }
+
     private function createUser(string $username): User
     {
         return User::query()->create([
