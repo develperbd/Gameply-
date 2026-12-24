@@ -264,7 +264,7 @@
     $('undo').addEventListener('click',undo);$('hint').addEventListener('click',hint);$('abandon').addEventListener('click',abandon);$('closeReplay').addEventListener('click',()=>{$('replayDetails').hidden=true;});
     function moveSelectedToPile(pile){
         if(!pile||!selected||selected.source===pile.dataset.pile)return;
-        if(selected.source.startsWith('foundation:')){announce('A foundation card can only move back to a tableau column.');return;}
+        if(selected.source.startsWith('foundation:')&&!pile.dataset.pile.startsWith('tableau:')){announce('A foundation card can only move back to a tableau column.');return;}
         act('move',{source:selected.source,destination:pile.dataset.pile,card_id:selected.card_id});
     }
     function activatePileWithKeyboard(event){
