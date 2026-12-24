@@ -22,6 +22,7 @@ final class SolitaireRules
 
         $remaining = array_map(static function (array $card): array {
             $card['face_up'] = false;
+
             return $card;
         }, array_values($deck));
         $tableau = [];
