@@ -18,7 +18,7 @@
         @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
     </style>
 </head>
-<body>
+<body data-foundation-return="{{ config('solitaire-classic.allow_foundation_return') ? '1' : '0' }}">
 <main class="shell">
     <header class="top">
         <div class="brand"><div class="mark">♠</div><div><h1>SOLITAIRE CLASSIC</h1><small>Klondike · Draw 1 / Draw 3</small></div></div>
@@ -81,6 +81,7 @@
 (() => {
     const csrf=document.querySelector('meta[name="csrf-token"]').content;
     const root='/solitaire-classic';
+    const allowFoundationReturn=document.body.dataset.foundationReturn==='1';
     const suits={clubs:'♣',diamonds:'♦',hearts:'♥',spades:'♠'};
     const $=id=>document.getElementById(id);
     let game=null,selected=null,hintCard=null,startedAt=null,timerHandle=null,busy=false;
@@ -120,7 +121,7 @@
             pile.querySelectorAll('.playing-card').forEach(n=>n.remove());
             const empty=pile.querySelector('.empty-foundation');if(empty)empty.hidden=cards.length>0;
             pile.classList.toggle('hint-target',hintCard?.destination==='foundation:'+suit);
-            if(cards.length){const node=cardNode(cards[cards.length-1],{source:'foundation:'+suit});node.style.position='absolute';node.style.inset='0';pile.appendChild(node);}
+            if(cards.length){const node=cardNode(cards[cards.length-1],{source:'foundation:'+suit});node.disabled=!allowFoundationReturn;node.style.position='absolute';node.style.inset='0';pile.appendChild(node);}
         });
         const tableau=$('tableau');tableau.replaceChildren();
         s.tableau.forEach((pile,index)=>{

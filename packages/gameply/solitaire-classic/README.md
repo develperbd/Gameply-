@@ -25,7 +25,7 @@ php artisan migrate
 
 The host must provide authenticated web sessions and a valid Laravel `APP_KEY` because encrypted casts protect private game state.
 
-Set `SOLITAIRE_CLASSIC_ENABLED=false` to disable the game routes. Configuration can be published with:
+Set `SOLITAIRE_CLASSIC_ENABLED=false` to disable the game routes. Foundation-to-tableau returns are disabled by default; set `SOLITAIRE_CLASSIC_ALLOW_FOUNDATION_RETURN=true` to enable this optional rule. Configuration can be published with:
 
 ```bash
 php artisan vendor:publish --tag=solitaire-classic-config
