@@ -35,17 +35,7 @@ final class SolitaireClassicGameServiceTest extends TestCase
 
         self::assertNotEmpty($hidden);
         $hidden->each(static fn (array $card) => self::assertSame(['face_up'], array_keys($card)));
-        private function createUser(string $username): User
-    {
-        return User::query()->create([
-            'username' => $username,
-            'name' => $username,
-            'email' => $username.'@example.test',
-            'password' => 'password',
-            'status' => 'active',
-        ]);
     }
-}
 
     public function test_game_deck_state_nonce_and_snapshots_are_encrypted_at_rest(): void
     {
@@ -128,20 +118,6 @@ final class SolitaireClassicGameServiceTest extends TestCase
         self::assertSame('active', $undone->status);
     }
 
-    public function test_idempotent_retry_returns_the_original_transition_state(): void
-    {
-        $service = app(SolitaireGameService::class);
-        $game = $service->createGame('player-105', 'draw-one');
-
-        $first = $service->act($game, 'player-105', 'draw', [], 'retry-draw-key', 1);
-        $retry = $service->act($first, 'player-105', 'draw', [], 'retry-draw-key', 1);
-
-        self::assertSame($first->state, $retry->state);
-        self::assertSame($first->state_version, $retry->state_version);
-        self::assertSame($first->moves_count, $retry->moves_count);
-        self::assertSame(1, SolitaireGame::query()->where('player_id', 'player-105')->first()->moves_count);
-    }
-
     public function test_same_idempotency_key_cannot_be_reused_for_a_different_action(): void
     {
         $service = app(SolitaireGameService::class);
@@ -157,7 +133,21 @@ final class SolitaireClassicGameServiceTest extends TestCase
         ], 'stable-action-key', 2);
     }
 
-    public function test_a_different_player_cannot_read_or_change_another_players_game(): void
+    public function test_idempotent_retry_returns_the_original_transition_state(): void
+    {
+        $service = app(SolitaireGameService::class);
+        $game = $service->createGame('player-105', 'draw-one');
+
+        $first = $service->act($game, 'player-105', 'draw', [], 'retry-draw-key', 1);
+        $retry = $service->act($first, 'player-105', 'draw', [], 'retry-draw-key', 1);
+
+        self::assertSame($first->state, $retry->state);
+        self::assertSame($first->state_version, $retry->state_version);
+        self::assertSame($first->moves_count, $retry->moves_count);
+        self::assertSame(1, SolitaireGame::query()->where('player_id', 'player-105')->first()->moves_count);
+    }
+
+    public function test_a_different_player_cannot_change_another_players_game(): void
     {
         $game = app(SolitaireGameService::class)->createGame('owner-1', 'draw-three');
 
@@ -193,5 +183,16 @@ final class SolitaireClassicGameServiceTest extends TestCase
 
         $this->expectException(ValidationException::class);
         $service->createGame('player-103', 'draw-three');
+    }
+
+    private function createUser(string $username): User
+    {
+        return User::query()->create([
+            'username' => $username,
+            'name' => $username,
+            'email' => $username.'@example.test',
+            'password' => 'password',
+            'status' => 'active',
+        ]);
     }
 }
