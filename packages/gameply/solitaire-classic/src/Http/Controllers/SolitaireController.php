@@ -11,6 +11,7 @@ use Gameply\SolitaireClassic\Services\SolitaireGameService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 final class SolitaireController
@@ -56,7 +57,7 @@ final class SolitaireController
 
     public function show(Request $request, SolitaireGame $game): JsonResponse
     {
-        abort_unless((string) $game->player_id === (string) $request->user()->getAuthIdentifier(), 404);
+        abort_unless(Gate::allows('view', $game), 404);
 
         return response()->json(['data' => $this->present($game)]);
     }
