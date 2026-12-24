@@ -7,6 +7,7 @@ namespace Gameply\SolitaireClassic\Services;
 use Gameply\SolitaireClassic\Domain\SolitaireDeck;
 use Gameply\SolitaireClassic\Domain\SolitaireRules;
 use Gameply\SolitaireClassic\Domain\SolitaireStateValidator;
+use InvalidArgumentException;
 use Gameply\SolitaireClassic\Models\SolitaireGame;
 use Gameply\SolitaireClassic\Models\SolitaireMove;
 use Gameply\SolitaireClassic\Models\SolitaireSnapshot;
@@ -141,7 +142,11 @@ final class SolitaireGameService
                 if (! is_string($source) || ! is_string($destination) || ! is_string($cardId)) {
                     throw ValidationException::withMessages(['move' => 'A source, destination and card ID are required.']);
                 }
-                $after = SolitaireRules::move($before, $source, $destination, $cardId, (bool) $locked->allow_foundation_return);
+                try {
+                    $after = SolitaireRules::move($before, $source, $destination, $cardId, (bool) $locked->allow_foundation_return);
+                } catch (InvalidArgumentException $exception) {
+                    throw ValidationException::withMessages(['move' => $exception->getMessage()]);
+                }
                 $cardIds = $this->cardsAddedToDestination($before, $after, $destination);
             } else {
                 throw ValidationException::withMessages(['action' => 'Unsupported Solitaire action.']);
