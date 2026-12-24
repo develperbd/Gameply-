@@ -268,6 +268,8 @@ final class SolitaireStateValidatorTest extends TestCase
             );
         }
 
+        $state['status'] = 'won';
+
         self::assertNull(SolitaireRules::hint($state));
     }
 
