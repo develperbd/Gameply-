@@ -9,6 +9,7 @@ use Gameply\SolitaireClassic\Models\SolitaireGame;
 use Gameply\SolitaireClassic\Services\SolitaireGameService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -18,13 +19,7 @@ final class SolitaireClassicGameServiceTest extends TestCase
 
     public function test_active_game_response_hides_stock_and_face_down_tableau_identities(): void
     {
-        $user = User::query()->create([
-            'username' => 'solitaire-player',
-            'name' => 'Solitaire Player',
-            'email' => 'solitaire-player@example.test',
-            'password' => 'password',
-            'status' => 'active',
-        ]);
+        $user = $this->createUser('solitaire-player');
         app(SolitaireGameService::class)->createGame((string) $user->getAuthIdentifier(), 'draw-one');
 
         $response = $this->actingAs($user)->getJson('/solitaire-classic/games/current');
@@ -40,6 +35,58 @@ final class SolitaireClassicGameServiceTest extends TestCase
 
         self::assertNotEmpty($hidden);
         $hidden->each(static fn (array $card) => self::assertSame(['face_up'], array_keys($card)));
+        private function createUser(string $username): User
+    {
+        return User::query()->create([
+            'username' => $username,
+            'name' => $username,
+            'email' => $username.'@example.test',
+            'password' => 'password',
+            'status' => 'active',
+        ]);
+    }
+}
+
+    public function test_game_deck_state_nonce_and_snapshots_are_encrypted_at_rest(): void
+    {
+        $game = app(SolitaireGameService::class)->createGame('player-encrypted', 'draw-one');
+        $raw = DB::table('solitaire_classic_games')->where('id', $game->getKey())->first();
+        $snapshot = DB::table('solitaire_classic_snapshots')->where('game_id', $game->getKey())->value('state');
+
+        self::assertStringNotContainsString('clubs-A', $raw->deck);
+        self::assertStringNotContainsString('clubs-A', $raw->state);
+        self::assertStringNotContainsString('clubs-A', $raw->initial_state);
+        self::assertStringNotContainsString('clubs-A', $snapshot);
+        self::assertNotSame($game->nonce, $raw->nonce);
+    }
+
+    public function test_foreign_game_ids_return_not_found_through_the_controller_policy(): void
+    {
+        $owner = $this->createUser('solitaire-owner');
+        $other = $this->createUser('solitaire-other');
+        $game = app(SolitaireGameService::class)->createGame((string) $owner->getAuthIdentifier(), 'draw-one');
+
+        $this->actingAs($other)
+            ->getJson('/solitaire-classic/games/'.$game->getKey())
+            ->assertNotFound();
+    }
+
+    public function test_solitaire_routes_return_not_found_when_the_module_is_disabled(): void
+    {
+        $user = $this->createUser('solitaire-disabled');
+        config(['solitaire-classic.enabled' => false]);
+
+        $this->actingAs($user)->get('/solitaire-classic')->assertNotFound();
+    }
+
+    public function test_stale_state_version_is_rejected_after_another_action(): void
+    {
+        $service = app(SolitaireGameService::class);
+        $game = $service->createGame('player-stale-version', 'draw-one');
+        $service->act($game, 'player-stale-version', 'draw', [], 'fresh-draw-key', 1);
+
+        $this->expectException(ValidationException::class);
+        $service->act($game, 'player-stale-version', 'draw', [], 'stale-draw-key', 1);
     }
 
     public function test_new_game_persists_encrypted_state_and_initial_snapshot(): void
