@@ -238,7 +238,8 @@ final class SolitaireClassicGameServiceTest extends TestCase
             ->assertSee("empty.setAttribute('role','button')", false)
             ->assertSee("button.setAttribute('aria-pressed','true')", false)
             ->assertSee('if(card){onCardClick(event);return;}', false)
-            ->assertSee("selected.source.startsWith('foundation:')&&!pile.dataset.pile.startsWith('tableau:')", false);
+            ->assertSee("selected.source.startsWith('foundation:')&&!pile.dataset.pile.startsWith('tableau:')", false)
+            ->assertSee("if(source.startsWith('foundation:')){moveSelectedToPile(card.closest('[data-pile]'));return;}", false);
     }
 
     public function test_foundation_source_is_accepted_by_request_validation_when_rule_is_enabled(): void
