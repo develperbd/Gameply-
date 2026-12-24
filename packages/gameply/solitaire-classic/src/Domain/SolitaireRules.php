@@ -259,9 +259,9 @@ final class SolitaireRules
 
         if ($allowFoundationReturn) {
             foreach ($state['foundations'] as $suit => $foundation) {
-            if ($foundation === []) {
-                continue;
-            }
+                if ($foundation === []) {
+                    continue;
+                }
 
                 $card = $foundation[array_key_last($foundation)];
                 foreach ($state['tableau'] as $destinationIndex => $targetPile) {
