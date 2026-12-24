@@ -27,61 +27,7 @@ final class SolitaireStateValidatorTest extends TestCase
         self::assertSame([1, 2, 3, 4, 5, 6, 7], array_map('count', $state['tableau']));
         self::assertCount(52, array_merge($state['stock'], ...$state['tableau']));
         SolitaireStateValidator::assertState($state);
-        private function stateWithTableau(array $columns): array
-    {
-        $deck = SolitaireDeck::ordered();
-        $byId = [];
-        foreach ($deck as $card) {
-            $byId[$card['id']] = $card;
-        }
-
-        $used = [];
-        $tableau = array_fill(0, 7, []);
-        foreach ($columns as $column => $cards) {
-            foreach ($cards as [$id, $faceUp]) {
-                $card = $byId[$id];
-                $card['face_up'] = $faceUp;
-                $tableau[$column][] = $card;
-                $used[$id] = true;
-            }
-        }
-
-        $stock = [];
-        foreach ($deck as $card) {
-            if (isset($used[$card['id']])) {
-                continue;
-            }
-            $card['face_up'] = false;
-            $stock[] = $card;
-        }
-
-        $state = [
-            'draw_mode' => 'draw-one',
-            'stock' => $stock,
-            'waste' => [],
-            'tableau' => $tableau,
-            'foundations' => ['clubs' => [], 'diamonds' => [], 'hearts' => [], 'spades' => []],
-            'moves' => 0,
-            'status' => 'active',
-        ];
-        SolitaireStateValidator::assertState($state);
-
-        return $state;
     }
-
-    private function moveStockCardToWaste(array $state, string $cardId): array
-    {
-        $index = array_search($cardId, array_column($state['stock'], 'id'), true);
-        self::assertNotFalse($index);
-        $card = array_splice($state['stock'], $index, 1)[0];
-        $card['face_up'] = true;
-        $state['waste'][] = $card;
-        SolitaireStateValidator::assertState($state);
-
-        return $state;
-    }
-
-}
 
     public function test_non_standard_or_duplicate_deck_is_rejected(): void
     {
@@ -157,15 +103,6 @@ final class SolitaireStateValidatorTest extends TestCase
         SolitaireRules::move($state, 'waste:0', 'tableau:0', 'forged-card-id');
     }
 
-    public function test_state_with_duplicate_card_is_rejected(): void
-    {
-        $state = SolitaireRules::newState(SolitaireDeck::shuffled(), 'draw-one');
-        $state['waste'][] = $state['stock'][0];
-
-        $this->expectException(InvalidArgumentException::class);
-        SolitaireStateValidator::assertState($state);
-    }
-
     public function test_draw_three_only_allows_the_exposed_waste_card(): void
     {
         $state = SolitaireRules::newState(SolitaireDeck::shuffled(), 'draw-three');
@@ -239,6 +176,15 @@ final class SolitaireStateValidatorTest extends TestCase
         SolitaireRules::move($state, 'waste:0', 'foundation:hearts', 'clubs-A');
     }
 
+    public function test_state_with_duplicate_card_is_rejected(): void
+    {
+        $state = SolitaireRules::newState(SolitaireDeck::shuffled(), 'draw-one');
+        $state['waste'][] = $state['stock'][0];
+
+        $this->expectException(InvalidArgumentException::class);
+        SolitaireStateValidator::assertState($state);
+    }
+
     public function test_hint_returns_a_suggestion_without_mutating_state(): void
     {
         $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
@@ -270,5 +216,59 @@ final class SolitaireStateValidatorTest extends TestCase
         }
 
         self::assertNull(SolitaireRules::hint($state));
+    }
+
+    private function stateWithTableau(array $columns): array
+    {
+        $deck = SolitaireDeck::ordered();
+        $byId = [];
+        foreach ($deck as $card) {
+            $byId[$card['id']] = $card;
+        }
+
+        $used = [];
+        $tableau = array_fill(0, 7, []);
+        foreach ($columns as $column => $cards) {
+            foreach ($cards as [$id, $faceUp]) {
+                $card = $byId[$id];
+                $card['face_up'] = $faceUp;
+                $tableau[$column][] = $card;
+                $used[$id] = true;
+            }
+        }
+
+        $stock = [];
+        foreach ($deck as $card) {
+            if (isset($used[$card['id']])) {
+                continue;
+            }
+            $card['face_up'] = false;
+            $stock[] = $card;
+        }
+
+        $state = [
+            'draw_mode' => 'draw-one',
+            'stock' => $stock,
+            'waste' => [],
+            'tableau' => $tableau,
+            'foundations' => ['clubs' => [], 'diamonds' => [], 'hearts' => [], 'spades' => []],
+            'moves' => 0,
+            'status' => 'active',
+        ];
+        SolitaireStateValidator::assertState($state);
+
+        return $state;
+    }
+
+    private function moveStockCardToWaste(array $state, string $cardId): array
+    {
+        $index = array_search($cardId, array_column($state['stock'], 'id'), true);
+        self::assertNotFalse($index);
+        $card = array_splice($state['stock'], $index, 1)[0];
+        $card['face_up'] = true;
+        $state['waste'][] = $card;
+        SolitaireStateValidator::assertState($state);
+
+        return $state;
     }
 }
