@@ -226,6 +226,19 @@ final class SolitaireClassicGameServiceTest extends TestCase
             ->assertJsonMissingPath('data.moves.0.action');
     }
 
+    public function test_solitaire_board_exposes_keyboard_operable_piles_and_card_selection_state(): void
+    {
+        $user = $this->createUser('solitaire-accessibility');
+
+        $response = $this->actingAs($user)->get('/solitaire-classic');
+
+        $response->assertOk()
+            ->assertSee('role="button" tabindex="0" aria-label="Clubs foundation"', false)
+            ->assertSee('role="button" tabindex="0" aria-label="Spades foundation"', false)
+            ->assertSee("empty.setAttribute('role','button')", false)
+            ->assertSee("button.setAttribute('aria-pressed','true')", false);
+    }
+
     private function createUser(string $username): User
     {
         return User::query()->create([
