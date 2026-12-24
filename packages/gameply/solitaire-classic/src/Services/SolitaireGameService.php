@@ -161,7 +161,7 @@ final class SolitaireGameService
             $existing = $this->existingMove($locked, $idempotencyKey, $payloadHash);
 
             if ($existing !== null) {
-                return $locked->refresh();
+                return $this->resultForExistingMove($locked, $existing);
             }
 
             $this->assertActiveVersion($locked, $stateVersion);

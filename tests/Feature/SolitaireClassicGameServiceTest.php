@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use Gameply\SolitaireClassic\Models\SolitaireGame;
 use Gameply\SolitaireClassic\Services\SolitaireGameService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
