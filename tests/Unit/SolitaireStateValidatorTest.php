@@ -46,12 +46,49 @@ final class SolitaireStateValidatorTest extends TestCase
             SolitaireStateValidator::assertState($state);
         }
 
-        self::assertCount(24, $state['stock']);
+        self::assertSame([], $state['stock']);
         self::assertCount(24, $state['waste']);
         $state = SolitaireRules::draw($state);
         self::assertSame([], $state['waste']);
         self::assertCount(24, $state['stock']);
         SolitaireStateValidator::assertState($state);
+    }
+
+    public function test_draw_one_exposes_exactly_one_card(): void
+    {
+        $state = SolitaireRules::newState(SolitaireDeck::shuffled(), 'draw-one');
+        $state = SolitaireRules::draw($state);
+
+        self::assertCount(23, $state['stock']);
+        self::assertCount(1, $state['waste']);
+        self::assertTrue($state['waste'][0]['face_up']);
+        SolitaireStateValidator::assertState($state);
+    }
+
+    public function test_king_can_move_from_waste_to_an_empty_tableau_column(): void
+    {
+        $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
+        $king = array_pop($state['tableau'][0]);
+        $state['waste'][] = $king;
+        SolitaireStateValidator::assertState($state);
+
+        $state = SolitaireRules::move($state, 'waste:0', 'tableau:0', 'spades-K');
+
+        self::assertSame('spades-K', $state['tableau'][0][0]['id']);
+        self::assertSame([], $state['waste']);
+        SolitaireStateValidator::assertState($state);
+    }
+
+    public function test_non_king_cannot_start_an_empty_tableau_column(): void
+    {
+        $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
+        $card = array_pop($state['tableau'][0]);
+        $card['rank'] = 12;
+        $card['id'] = 'spades-Q';
+        $state['waste'][] = $card;
+
+        $this->expectException(InvalidArgumentException::class);
+        SolitaireRules::move($state, 'waste:0', 'tableau:0', 'spades-Q');
     }
 
     public function test_state_with_duplicate_card_is_rejected(): void
@@ -95,5 +132,4 @@ final class SolitaireStateValidatorTest extends TestCase
 
         self::assertNull(SolitaireRules::hint($state));
     }
-
 }
