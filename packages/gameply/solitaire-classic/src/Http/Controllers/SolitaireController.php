@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Gameply\SolitaireClassic\Http\Controllers;
 
+use Gameply\SolitaireClassic\Domain\SolitaireReplayVerifier;
 use Gameply\SolitaireClassic\Models\SolitaireGame;
+use Gameply\SolitaireClassic\Models\SolitaireMove;
 use Gameply\SolitaireClassic\Services\SolitaireGameService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -130,6 +132,47 @@ final class SolitaireController
     public function statistics(Request $request): JsonResponse
     {
         return response()->json(['data' => $this->statisticsFor((string) $request->user()->getAuthIdentifier())]);
+    }
+
+    public function replay(Request $request, SolitaireGame $game): JsonResponse
+    {
+        abort_unless((string) $game->player_id === (string) $request->user()->getAuthIdentifier(), 404);
+        abort_if($game->status === 'active', 404);
+
+        $moves = SolitaireMove::query()
+            ->where('game_id', $game->getKey())
+            ->orderBy('id')
+            ->get();
+
+        $verification = SolitaireReplayVerifier::verify(
+            $game->uuid,
+            $game->nonce,
+            $game->deck,
+            $game->initial_state,
+            $moves->all(),
+            $game->state,
+            $game->commitment,
+        );
+
+        return response()->json([
+            'data' => [
+                'uuid' => $game->uuid,
+                'status' => $game->status,
+                'draw_mode' => $game->draw_mode,
+                'deck' => $game->deck,
+                'nonce' => $game->nonce,
+                'commitment' => $game->commitment,
+                'moves' => $moves->map(static fn (SolitaireMove $move): array => [
+                    'sequence' => $move->sequence,
+                    'action' => $move->action_type,
+                    'source' => $move->source,
+                    'destination' => $move->destination,
+                    'card_ids' => $move->card_ids,
+                    'created_at' => $move->created_at,
+                ])->all(),
+            ],
+            'verification' => $verification,
+        ]);
     }
 
     private function statisticsFor(string $playerId): array
