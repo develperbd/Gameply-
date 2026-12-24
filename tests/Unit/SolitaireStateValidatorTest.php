@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-use Gameply\SolitaireClassic\Domain\\SolitaireDeck;
-use Gameply\SolitaireClassic\Domain\\SolitaireRules;
-use Gameply\SolitaireClassic\Domain\\SolitaireStateValidator;
+use Gameply\SolitaireClassic\Domain\SolitaireDeck;
+use Gameply\SolitaireClassic\Domain\SolitaireRules;
+use Gameply\SolitaireClassic\Domain\SolitaireStateValidator;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
