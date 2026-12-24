@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Gameply\SolitaireClassic;
 
-use Illuminate\Cache\RateLimiting\Limit;
-use Illuminate\Http\Request;
 use Gameply\SolitaireClassic\Models\SolitaireGame;
 use Gameply\SolitaireClassic\Policies\SolitaireGamePolicy;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
