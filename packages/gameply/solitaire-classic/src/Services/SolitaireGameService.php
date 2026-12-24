@@ -115,6 +115,7 @@ final class SolitaireGameService
             }
 
             $this->assertActiveVersion($locked, $stateVersion);
+            $this->assertHistoryCapacity($locked);
             $before = $locked->state;
             SolitaireStateValidator::assertState($before);
 
@@ -164,6 +165,7 @@ final class SolitaireGameService
             }
 
             $this->assertActiveVersion($locked, $stateVersion);
+            $this->assertHistoryCapacity($locked);
             $currentSequence = (int) $locked->snapshot_sequence;
             $previous = SolitaireSnapshot::query()
                 ->where('game_id', $locked->getKey())
@@ -454,6 +456,16 @@ final class SolitaireGameService
         }
 
         return $existing;
+    }
+
+    private function assertHistoryCapacity(SolitaireGame $game): void
+    {
+        $maximum = (int) config('solitaire-classic.max_history', 500);
+        $count = SolitaireMove::query()->where('game_id', $game->getKey())->count();
+
+        if ($count >= $maximum) {
+            throw ValidationException::withMessages(['history' => 'This game reached its move-history limit. Restart the deal to continue.']);
+        }
     }
 
     private function assertActiveVersion(SolitaireGame $game, int $stateVersion): void
