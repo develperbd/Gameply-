@@ -241,6 +241,26 @@ final class SolitaireClassicGameServiceTest extends TestCase
             ->assertSee("selected.source.startsWith('foundation:')&&!pile.dataset.pile.startsWith('tableau:')", false);
     }
 
+    public function test_foundation_source_is_accepted_by_request_validation_when_rule_is_enabled(): void
+    {
+        config(['solitaire-classic.allow_foundation_return' => true]);
+        $user = $this->createUser('solitaire-foundation-return');
+        $game = app(SolitaireGameService::class)->createGame((string) $user->getAuthIdentifier(), 'draw-one');
+
+        $response = $this->actingAs($user)->postJson('/solitaire-classic/games/'.$game->getKey().'/actions', [
+            'action' => 'move',
+            'source' => 'foundation:hearts',
+            'destination' => 'tableau:0',
+            'card_id' => 'hearts-A',
+            'idempotency_key' => 'foundation-return-validation',
+            'state_version' => 1,
+        ]);
+
+        $response->assertUnprocessable()
+            ->assertJsonMissingPath('errors.source')
+            ->assertJsonPath('errors.move.0', 'The selected card is not available in that pile.');
+    }
+
     private function createUser(string $username): User
     {
         return User::query()->create([
