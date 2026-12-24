@@ -18,7 +18,7 @@
         @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
     </style>
 </head>
-<body>
+<body data-solitaire-root="{{ url('/solitaire-classic') }}">
 <main class="shell">
     <header class="top">
         <div class="brand"><div class="mark">♠</div><div><h1>SOLITAIRE CLASSIC</h1><small>Klondike · Draw 1 / Draw 3</small></div></div>
@@ -80,13 +80,15 @@
 <script>
 (() => {
     const csrf=document.querySelector('meta[name="csrf-token"]').content;
-    const root='/solitaire-classic';
+    const root=document.body.dataset.solitaireRoot;
+    let lastError=null;
     let allowFoundationReturn=false;
     const suits={clubs:'♣',diamonds:'♦',hearts:'♥',spades:'♠'};
     const $=id=>document.getElementById(id);
     let game=null,selected=null,hintCard=null,startedAt=null,timerHandle=null,busy=false;
-    const announce=(message,error=false)=>{$('status').textContent=message;$('status').classList.toggle('error',error);};
-    const key=()=>crypto.randomUUID();
+    const showStatus=(message,error=false)=>{$('status').textContent=message;$('status').classList.toggle('error',error);};
+    const announce=(message,error=false)=>{lastError=error?message:null;showStatus(message,error);};
+    const key=()=>{if(crypto.randomUUID)return crypto.randomUUID();const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);return Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');};
     async function request(url,method='GET',body=null){
         const response=await fetch(root+url,{method,headers:{'Accept':'application/json','Content-Type':'application/json','X-CSRF-TOKEN':csrf},body:body?JSON.stringify(body):undefined});
         const data=await response.json().catch(()=>({message:'The server returned an unreadable response.'}));
@@ -145,10 +147,11 @@
         $('abandon').disabled=busy||game.status!=='active';
         $('drawMode').disabled=!!game&&game.status==='active';
         $('newGame').disabled=busy||!!(game&&game.status==='active');
-        if(game.status==='won'){announce('Congratulations — all 52 cards are in the foundations. Your deck can now be verified.');$('integrity').textContent='Completed deck and nonce are available for commitment verification.';}
-        else if(game.status==='abandoned'){announce('Game abandoned. Start a new game whenever you are ready.');}
-        else if(selected){announce('Selected card. Choose a destination pile or another valid card.');}
-        else{announce('Select a face-up card to move, or draw from stock.');}
+        if(game.status==='won'){showStatus('Congratulations — all 52 cards are in the foundations. Your deck can now be verified.');$('integrity').textContent='Completed deck and nonce are available for commitment verification.';}
+        else if(game.status==='abandoned'){showStatus('Game abandoned. Start a new game whenever you are ready.');}
+        else if(selected){showStatus('Selected card. Choose a destination pile or another valid card.');}
+        else{showStatus('Select a face-up card to move, or draw from stock.');}
+        if(lastError)showStatus(lastError,true);
     }
     function renderHistory(items,stats){
         const history=$('history');history.replaceChildren();
@@ -173,7 +176,7 @@
     }
     async function load(){
         const data=await request('/games/current');renderHistory(data.history||[],data.statistics||[]);
-        if(data.data){game=data.data;selected=null;startedAt=Date.parse(game.started_at);$('drawMode').value=game.draw_mode;render();startTimer();}
+        if(data.data){lastError=null;game=data.data;selected=null;startedAt=Date.parse(game.started_at);$('drawMode').value=game.draw_mode;render();startTimer();}
         else{game=null;clearInterval(timerHandle);announce('Choose Draw 1 or Draw 3, then start a new game.');}
     }
     function startTimer(){
@@ -183,14 +186,14 @@
     }
     async function start(){
         if(busy)return;busy=true;selected=null;hintCard=null;
-        try{const data=await request('/games','POST',{draw_mode:$('drawMode').value});game=data.data;startedAt=Date.now();render();startTimer();}
+        try{const data=await request('/games','POST',{draw_mode:$('drawMode').value});lastError=null;game=data.data;startedAt=Date.now();render();startTimer();}
         catch(error){announce(error.message,true);}
         finally{busy=false;if(game)render();}
     }
     async function act(action,input={}){
         if(!game||busy||game.status!=='active')return;
         busy=true;hintCard=null;
-        try{const data=await request('/games/'+game.id+'/actions','POST',{action,...input,idempotency_key:key(),state_version:game.state_version});game=data.data;selected=null;render();if(game.status==='won')await loadHistoryOnly();}
+        try{const data=await request('/games/'+game.id+'/actions','POST',{action,...input,idempotency_key:key(),state_version:game.state_version});lastError=null;game=data.data;selected=null;render();if(game.status==='won')await loadHistoryOnly();}
         catch(error){announce(error.message,true);}
         finally{busy=false;if(game)render();}
     }
@@ -199,20 +202,20 @@
         busy=true;selected=null;hintCard=null;
         try{
             const data=await request('/games/'+item.id+'/restart','POST',{state_version:item.state_version});
-            game=data.data;startedAt=Date.now();render();startTimer();await loadHistoryOnly();
+            lastError=null;game=data.data;startedAt=Date.now();render();startTimer();await loadHistoryOnly();
         }catch(error){announce(error.message,true);}
         finally{busy=false;if(game)render();}
     }
     async function restart(){
         if(!game||busy||!confirm('Restart this exact deal from the beginning?'))return;
         busy=true;selected=null;hintCard=null;
-        try{const data=await request('/games/'+game.id+'/restart','POST',{state_version:game.state_version});game=data.data;startedAt=Date.now();render();startTimer();await loadHistoryOnly();}
+        try{const data=await request('/games/'+game.id+'/restart','POST',{state_version:game.state_version});lastError=null;game=data.data;startedAt=Date.now();render();startTimer();await loadHistoryOnly();}
         catch(error){announce(error.message,true);}
         finally{busy=false;if(game)render();}
     }
     async function undo(){
         if(!game||busy)return;busy=true;
-        try{const data=await request('/games/'+game.id+'/undo','POST',{idempotency_key:key(),state_version:game.state_version});game=data.data;selected=null;hintCard=null;render();}
+        try{const data=await request('/games/'+game.id+'/undo','POST',{idempotency_key:key(),state_version:game.state_version});lastError=null;game=data.data;selected=null;hintCard=null;render();}
         catch(error){announce(error.message,true);}
         finally{busy=false;if(game)render();}
     }
@@ -223,7 +226,7 @@
     }
     async function abandon(){
         if(!game||busy||!confirm('Abandon this game?'))return;busy=true;
-        try{const data=await request('/games/'+game.id+'/abandon','POST',{state_version:game.state_version});game=data.data;clearInterval(timerHandle);selected=null;render();await loadHistoryOnly();}
+        try{const data=await request('/games/'+game.id+'/abandon','POST',{state_version:game.state_version});lastError=null;game=data.data;clearInterval(timerHandle);selected=null;render();await loadHistoryOnly();}
         catch(error){announce(error.message,true);}
         finally{busy=false;if(game)render();}
     }
