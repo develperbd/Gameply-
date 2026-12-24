@@ -105,6 +105,23 @@ final class SolitaireController
         return response()->json(['data' => $this->present($updated)]);
     }
 
+    public function restart(Request $request, SolitaireGame $game, SolitaireGameService $service): JsonResponse
+    {
+        abort_unless((string) $game->player_id === (string) $request->user()->getAuthIdentifier(), 404);
+
+        $validated = $request->validate([
+            'state_version' => ['required', 'integer', 'min:1'],
+        ]);
+
+        $restarted = $service->restart(
+            $game,
+            (string) $request->user()->getAuthIdentifier(),
+            (int) $validated['state_version'],
+        );
+
+        return response()->json(['data' => $this->present($restarted)], 201);
+    }
+
     public function abandon(Request $request, SolitaireGame $game, SolitaireGameService $service): JsonResponse
     {
         abort_unless((string) $game->player_id === (string) $request->user()->getAuthIdentifier(), 404);

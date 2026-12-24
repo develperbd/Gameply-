@@ -27,6 +27,7 @@
     <section class="toolbar" aria-label="Game controls">
         <div class="actions">
             <button class="btn primary" id="newGame" type="button">New game</button>
+            <button class="btn" id="restart" type="button" disabled>↻ Restart deal</button>
             <button class="btn" id="undo" type="button" disabled>↶ Undo</button>
             <button class="btn" id="hint" type="button" disabled>✦ Hint</button>
             <button class="btn" id="abandon" type="button" disabled>Abandon</button>
@@ -137,6 +138,7 @@
         $('stockCount').textContent=String(s.stock_count);
         $('commitment').textContent='Deck commitment: '+game.commitment;
         $('undo').disabled=busy||game.moves_count===0||game.status!=='active';
+        $('restart').disabled=busy||!game;
         $('hint').disabled=busy||game.status!=='active';
         $('abandon').disabled=busy||game.status!=='active';
         $('drawMode').disabled=!!game&&game.status==='active';
@@ -187,6 +189,13 @@
         catch(error){announce(error.message,true);}
         finally{busy=false;if(game)render();}
     }
+    async function restart(){
+        if(!game||busy||!confirm('Restart this exact deal from the beginning?'))return;
+        busy=true;selected=null;hintCard=null;
+        try{const data=await request('/games/'+game.id+'/restart','POST',{state_version:game.state_version});game=data.data;startedAt=Date.now();render();startTimer();await loadHistoryOnly();}
+        catch(error){announce(error.message,true);}
+        finally{busy=false;if(game)render();}
+    }
     async function undo(){
         if(!game||busy)return;busy=true;
         try{const data=await request('/games/'+game.id+'/undo','POST',{idempotency_key:key(),state_version:game.state_version});game=data.data;selected=null;hintCard=null;render();}
@@ -218,7 +227,7 @@
         }
         selected={source,card_id:cardId};render();
     }
-    $('newGame').addEventListener('click',start);
+    $('newGame').addEventListener('click',start);$('restart').addEventListener('click',restart);
     $('draw').addEventListener('click',()=>{if(!game)return;act('draw');});
     $('undo').addEventListener('click',undo);$('hint').addEventListener('click',hint);$('abandon').addEventListener('click',abandon);
     $('tableau').addEventListener('click',event=>{

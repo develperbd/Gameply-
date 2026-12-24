@@ -210,6 +210,99 @@ final class SolitaireGameService
         });
     }
 
+    public function restart(SolitaireGame $game, string $playerId, int $stateVersion): SolitaireGame
+    {
+        return DB::transaction(function () use ($game, $playerId, $stateVersion): SolitaireGame {
+            DB::table('solitaire_classic_player_locks')->insertOrIgnore([
+                'player_id' => $playerId,
+                'created_at' => now(),
+            ]);
+            DB::table('solitaire_classic_player_locks')
+                ->where('player_id', $playerId)
+                ->lockForUpdate()
+                ->first();
+
+            $source = $this->lockOwnedGame($game, $playerId);
+            if ((int) $source->state_version !== $stateVersion) {
+                throw ValidationException::withMessages(['state_version' => 'The game changed. Refresh before restarting.']);
+            }
+
+            $otherActive = SolitaireGame::query()
+                ->where('player_id', $playerId)
+                ->where('status', 'active')
+                ->whereKeyNot($source->getKey())
+                ->lockForUpdate()
+                ->exists();
+
+            if ($otherActive) {
+                throw ValidationException::withMessages(['game' => 'Another active game already exists for this player.']);
+            }
+
+            if ($source->status === 'active') {
+                $elapsed = max(0, now()->diffInSeconds($source->started_at, true));
+                $source->forceFill([
+                    'status' => 'abandoned',
+                    'resolved_at' => now(),
+                    'elapsed_seconds' => $elapsed,
+                    'state_version' => $stateVersion + 1,
+                ])->save();
+
+                DB::table('solitaire_classic_statistics')
+                    ->where('player_id', $playerId)
+                    ->where('draw_mode', $source->draw_mode)
+                    ->update([
+                        'games_abandoned' => DB::raw('games_abandoned + 1'),
+                        'total_seconds' => DB::raw('total_seconds + '.$elapsed),
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            $deck = $source->deck;
+            $drawMode = $source->draw_mode;
+            $uuid = (string) Str::uuid();
+            $nonce = bin2hex(random_bytes(32));
+            $state = SolitaireRules::newState($deck, $drawMode);
+
+            $restarted = SolitaireGame::query()->create([
+                'uuid' => $uuid,
+                'player_id' => $playerId,
+                'status' => 'active',
+                'draw_mode' => $drawMode,
+                'deck' => $deck,
+                'state' => $state,
+                'initial_state' => $state,
+                'commitment' => SolitaireDeck::commitment($uuid, $nonce, $deck),
+                'nonce' => $nonce,
+                'state_version' => 1,
+                'snapshot_sequence' => 1,
+                'moves_count' => 0,
+                'elapsed_seconds' => 0,
+                'started_at' => now(),
+            ]);
+
+            SolitaireSnapshot::query()->create([
+                'game_id' => $restarted->getKey(),
+                'sequence' => 1,
+                'state' => $state,
+                'moves_count' => 0,
+                'created_at' => now(),
+            ]);
+
+            DB::table('solitaire_classic_statistics')->insertOrIgnore([
+                'player_id' => $playerId,
+                'draw_mode' => $drawMode,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            DB::table('solitaire_classic_statistics')
+                ->where('player_id', $playerId)
+                ->where('draw_mode', $drawMode)
+                ->increment('games_started');
+
+            return $restarted->refresh();
+        });
+    }
+
     public function abandon(SolitaireGame $game, string $playerId, int $stateVersion): SolitaireGame
     {
         return DB::transaction(function () use ($game, $playerId, $stateVersion): SolitaireGame {
