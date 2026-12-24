@@ -1,0 +1,52 @@
+# Solitaire Classic
+
+Standalone Klondike Solitaire add-on for Laravel 13 / PHP 8.3.
+
+## Current implementation
+
+- Server-side 52-card deck generation and Fisher–Yates shuffle using `random_int`.
+- Draw 1 and Draw 3 modes, tableau moves, foundation moves, stock recycle, hints and undo snapshots.
+- Authenticated, CSRF-protected routes with ownership checks and per-user rate limits.
+- Encrypted game deck, state and initial state at rest.
+- Version checks, row locks, idempotency keys, move hashes and snapshot history.
+- Stock order and nonce are withheld until the game is resolved.
+- No Gameply Core, external game API, Firebase, remote scripts, wagering or wallet integration.
+
+## Install
+
+Require `gameply/solitaire-classic` through the host application's Composer path repository or a private Composer repository. Laravel package discovery registers `Gameply\\SolitaireClassic\\SolitaireClassicServiceProvider`.
+
+Run:
+
+```bash
+composer require gameply/solitaire-classic:@dev
+php artisan migrate
+```
+
+The host must provide authenticated web sessions and a valid Laravel `APP_KEY` because encrypted casts protect private game state.
+
+Set `SOLITAIRE_CLASSIC_ENABLED=false` to disable the game routes. Configuration can be published with:
+
+```bash
+php artisan vendor:publish --tag=solitaire-classic-config
+```
+
+## Routes
+
+- `GET /solitaire-classic`
+- `GET /solitaire-classic/games/current`
+- `POST /solitaire-classic/games`
+- `GET /solitaire-classic/games/{game}`
+- `POST /solitaire-classic/games/{game}/actions`
+- `GET /solitaire-classic/games/{game}/hint`
+- `POST /solitaire-classic/games/{game}/undo`
+- `POST /solitaire-classic/games/{game}/abandon`
+- `GET /solitaire-classic/statistics`
+
+## Data and privacy
+
+The deck, game state, and initial state are encrypted with Laravel's encrypted array cast. The browser receives only the stock count until completion. Move records contain hashes and metadata, not stock order. Uninstalling the package does not automatically delete game data; remove its tables only after a separately approved backup and data-retention review.
+
+## Release status
+
+This is an in-progress implementation branch, not a production release. Automated tests, clean-host installation, MySQL migration/rollback, browser accessibility, mobile interaction, and independent security review remain release gates.

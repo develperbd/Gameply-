@@ -14,6 +14,7 @@ Route::middleware(['web', 'auth', EnsureSolitaireClassicEnabled::class])
         Route::post('/games', [SolitaireController::class, 'store'])->middleware('throttle:solitaire-classic-games')->name('games.store');
         Route::get('/games/{game}', [SolitaireController::class, 'show'])->name('games.show');
         Route::post('/games/{game}/actions', [SolitaireController::class, 'action'])->middleware('throttle:solitaire-classic-actions')->name('games.actions');
+        Route::get('/games/{game}/hint', [SolitaireController::class, 'hint'])->name('games.hint');
         Route::post('/games/{game}/undo', [SolitaireController::class, 'undo'])->middleware('throttle:solitaire-classic-actions')->name('games.undo');
         Route::post('/games/{game}/abandon', [SolitaireController::class, 'abandon'])->middleware('throttle:solitaire-classic-actions')->name('games.abandon');
     });
