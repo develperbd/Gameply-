@@ -28,12 +28,13 @@ final class SolitaireClassicGameServiceTest extends TestCase
 
         $response = $this->actingAs($user)->getJson('/solitaire-classic/games/current');
 
-        $response->assertOk()
-            ->assertJsonMissingPath('data.state.stock')
-            ->assertJsonPath('data.revealed_deck', null)
-            ->assertJsonPath('data.nonce', null);
+        $response->assertOk();
+        $payload = $response->json('data');
+        self::assertArrayNotHasKey('stock', $payload['state']);
+        self::assertNull($payload['revealed_deck']);
+        self::assertNull($payload['nonce']);
 
-        $tableau = $response->json('data.state.tableau');
+        $tableau = $payload['state']['tableau'];
         $hidden = collect($tableau)->flatten(1)->filter(static fn (array $card): bool => $card['face_up'] === false);
 
         self::assertNotEmpty($hidden);
