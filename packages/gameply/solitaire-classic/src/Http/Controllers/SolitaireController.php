@@ -216,7 +216,13 @@ final class SolitaireController
                 'draw_mode' => $state['draw_mode'],
                 'stock_count' => count($state['stock']),
                 'waste' => $state['waste'],
-                'tableau' => $state['tableau'],
+                'tableau' => array_map(
+                    static fn (array $pile): array => array_map(
+                        static fn (array $card): array => $card['face_up'] ? $card : ['face_up' => false],
+                        $pile,
+                    ),
+                    $state['tableau'],
+                ),
                 'foundations' => $state['foundations'],
                 'moves' => $state['moves'],
                 'status' => $state['status'],
