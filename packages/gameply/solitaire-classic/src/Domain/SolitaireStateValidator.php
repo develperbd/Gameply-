@@ -58,6 +58,13 @@ final class SolitaireStateValidator
             throw new InvalidArgumentException('The game state has an invalid pile count.');
         }
 
+        if (! in_array($state['draw_mode'] ?? null, ['draw-one', 'draw-three'], true)
+            || ! is_int($state['moves'] ?? null)
+            || $state['moves'] < 0
+            || ! in_array($state['status'] ?? null, ['active', 'won'], true)) {
+            throw new InvalidArgumentException('The game state has invalid mode, move count or status metadata.');
+        }
+
         $cards = [];
         $collect = static function (array $pile, string $pileType) use (&$cards): void {
             $faceUpSeen = false;

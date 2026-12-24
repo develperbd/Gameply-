@@ -29,6 +29,15 @@ final class SolitaireStateValidatorTest extends TestCase
         SolitaireStateValidator::assertState($state);
     }
 
+    public function test_invalid_state_metadata_is_rejected(): void
+    {
+        $state = SolitaireRules::newState(SolitaireDeck::shuffled(), 'draw-one');
+        $state['draw_mode'] = 'draw-four';
+
+        $this->expectException(InvalidArgumentException::class);
+        SolitaireStateValidator::assertState($state);
+    }
+
     public function test_non_standard_or_duplicate_deck_is_rejected(): void
     {
         $deck = SolitaireDeck::ordered();
