@@ -279,7 +279,11 @@
     });
     $('tableau').addEventListener('keydown',activatePileWithKeyboard);
     $('wastePile').addEventListener('click',onCardClick);
-    $('foundations').addEventListener('click',event=>moveSelectedToPile(event.target.closest('[data-pile]')));
+    $('foundations').addEventListener('click',event=>{
+        const card=event.target.closest('[data-card-id]');
+        if(card){onCardClick(event);return;}
+        moveSelectedToPile(event.target.closest('[data-pile]'));
+    });
     $('foundations').addEventListener('keydown',activatePileWithKeyboard);
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&selected){selected=null;render();}});
     load().catch(error=>announce(error.message,true));
