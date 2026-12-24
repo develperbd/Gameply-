@@ -164,6 +164,20 @@ final class SolitaireStateValidatorTest extends TestCase
         SolitaireStateValidator::assertState($state);
     }
 
+    public function test_invalid_face_up_tableau_run_is_rejected(): void
+    {
+        $state = $this->stateWithTableau([
+            0 => [
+                ['diamonds-K', false],
+                ['hearts-Q', true],
+                ['diamonds-J', true],
+            ],
+        ]);
+
+        $this->expectException(InvalidArgumentException::class);
+        SolitaireStateValidator::assertState($state);
+    }
+
     public function test_foundation_accepts_ace_then_next_rank_only_in_matching_suit(): void
     {
         $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');

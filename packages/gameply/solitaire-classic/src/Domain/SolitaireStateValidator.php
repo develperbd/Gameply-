@@ -68,6 +68,7 @@ final class SolitaireStateValidator
         $cards = [];
         $collect = static function (array $pile, string $pileType) use (&$cards): void {
             $faceUpSeen = false;
+            $previousFaceUp = null;
             foreach ($pile as $card) {
                 if (! is_array($card) || ! isset($card['id'], $card['rank'], $card['rank_label'], $card['suit'], $card['color'], $card['face_up'])) {
                     throw new InvalidArgumentException('The game contains a malformed card.');
@@ -101,7 +102,13 @@ final class SolitaireStateValidator
                         throw new InvalidArgumentException('Face-down tableau cards must precede face-up cards.');
                     }
                     if ($card['face_up'] === true) {
+                        if ($previousFaceUp !== null
+                            && ($previousFaceUp['rank'] !== $card['rank'] + 1
+                                || $previousFaceUp['color'] === $card['color'])) {
+                            throw new InvalidArgumentException('Face-up tableau runs must descend and alternate colours.');
+                        }
                         $faceUpSeen = true;
+                        $previousFaceUp = $card;
                     }
                 }
                 $cards[$card['id']] = true;
@@ -115,6 +122,9 @@ final class SolitaireStateValidator
                 throw new InvalidArgumentException('The tableau contains an invalid pile.');
             }
             $collect($pile, 'tableau');
+            if ($pile !== [] && ! $pile[array_key_last($pile)]['face_up']) {
+                throw new InvalidArgumentException('A non-empty tableau column must expose its top card.');
+            }
         }
 
         foreach (self::SUITS as $suit) {
