@@ -119,7 +119,7 @@
             pile.querySelectorAll('.playing-card').forEach(n=>n.remove());
             const empty=pile.querySelector('.empty-foundation');if(empty)empty.hidden=cards.length>0;
             pile.classList.toggle('hint-target',hintCard?.destination==='foundation:'+suit);
-            if(cards.length){const node=cardNode(cards[cards.length-1],{source:'foundation:'+suit});node.disabled=true;node.style.position='absolute';node.style.inset='0';pile.appendChild(node);}
+            if(cards.length){const node=cardNode(cards[cards.length-1],{source:'foundation:'+suit});node.style.position='absolute';node.style.inset='0';pile.appendChild(node);}
         });
         const tableau=$('tableau');tableau.replaceChildren();
         s.tableau.forEach((pile,index)=>{
@@ -209,10 +209,11 @@
         const card=event.target.closest('[data-card-id]');if(!card||!game||busy)return;
         const source=card.dataset.source,cardId=card.dataset.cardId;
         if(selected&&selected.card_id===cardId){selected=null;render();return;}
+        if(source.startsWith('foundation:')&&!selected)return;
         if(selected){
             if(selected.source===source){selected=null;render();return;}
             if(source.startsWith('waste:')){announce('Cards cannot be moved onto the waste pile.');return;}
-            if(source.startsWith('foundation:')){announce('Foundation cards cannot be moved in this version.');return;}
+            if(source.startsWith('foundation:'))return;
             act('move',{source:selected.source,destination:source,card_id:selected.card_id});return;
         }
         selected={source,card_id:cardId};render();
