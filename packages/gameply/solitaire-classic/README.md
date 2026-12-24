@@ -45,6 +45,17 @@ php artisan vendor:publish --tag=solitaire-classic-config
 - `POST /solitaire-classic/games/{game}/abandon`
 - `GET /solitaire-classic/statistics`
 
+## Upgrade and uninstall
+
+For upgrades, deploy the new package version and run `php artisan migrate --force`; migrations are additive and should be backed up before production changes. Removing the Composer package does not remove its tables or player data. If an operator explicitly approves permanent data deletion, back up the database first and run the package migration rollback while the package files are still installed:
+
+```bash
+php artisan migrate:rollback --path=packages/gameply/solitaire-classic/database/migrations/2026_12_24_000001_create_solitaire_classic_tables.php --force
+composer remove gameply/solitaire-classic
+```
+
+Do not run that rollback if player data must be retained.
+
 ## Data and privacy
 
 The deck, game state, and initial state are encrypted with Laravel's encrypted array cast. The browser receives only the stock count until completion. Move records contain hashes and metadata, not stock order. Uninstalling the package does not automatically delete game data; remove its tables only after a separately approved backup and data-retention review.
