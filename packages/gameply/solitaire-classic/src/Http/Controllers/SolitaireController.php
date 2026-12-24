@@ -169,6 +169,7 @@ final class SolitaireController
             $moves->all(),
             $game->state,
             $game->commitment,
+            (bool) config('solitaire-classic.allow_foundation_return', false),
         );
 
         return response()->json([

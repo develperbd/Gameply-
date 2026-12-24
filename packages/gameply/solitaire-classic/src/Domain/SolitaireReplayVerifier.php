@@ -16,6 +16,7 @@ final class SolitaireReplayVerifier
         array $moves,
         array $finalState,
         string $commitment,
+        bool $allowFoundationReturn = false,
     ): array {
         try {
             if (! hash_equals(SolitaireDeck::commitment($gameUuid, $nonce, $deck), $commitment)) {
@@ -70,6 +71,7 @@ final class SolitaireReplayVerifier
                         (string) $move['source'],
                         (string) $move['destination'],
                         (string) $cardIds[0],
+                        $allowFoundationReturn,
                     );
                     if ($cardIds !== self::cardsAddedToDestination($current, $next, (string) $move['destination'])) {
                         return ['valid' => false, 'reason' => 'move_card_list_mismatch', 'verified_moves' => $verifiedMoves];

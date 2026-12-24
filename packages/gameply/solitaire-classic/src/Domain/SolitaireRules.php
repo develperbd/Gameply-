@@ -95,7 +95,7 @@ final class SolitaireRules
         return $state;
     }
 
-    public static function move(array $state, string $source, string $destination, ?string $cardId = null): array
+    public static function move(array $state, string $source, string $destination, ?string $cardId = null, bool $allowFoundationReturn = false): array
     {
         self::assertActive($state);
         SolitaireStateValidator::assertState($state);
@@ -103,7 +103,7 @@ final class SolitaireRules
         [$destinationType, $destinationIndex] = self::parsePile($destination);
 
         if ($source === $destination || $destinationType === 'stock' || $destinationType === 'waste'
-            || ($sourceType === 'foundation' && $destinationType === 'foundation')) {
+            || ($sourceType === 'foundation' && (! $allowFoundationReturn || $destinationType === 'foundation'))) {
             throw new InvalidArgumentException('Invalid move destination.');
         }
 
@@ -182,7 +182,7 @@ final class SolitaireRules
         return true;
     }
 
-    public static function legalMoves(array $state): array
+    public static function legalMoves(array $state, bool $allowFoundationReturn = false): array
     {
         $moves = [];
 
@@ -257,22 +257,24 @@ final class SolitaireRules
             }
         }
 
-        foreach ($state['foundations'] as $suit => $foundation) {
+        if ($allowFoundationReturn) {
+            foreach ($state['foundations'] as $suit => $foundation) {
             if ($foundation === []) {
                 continue;
             }
 
-            $card = $foundation[array_key_last($foundation)];
-            foreach ($state['tableau'] as $destinationIndex => $targetPile) {
-                $target = $targetPile === [] ? null : $targetPile[array_key_last($targetPile)];
-                if (($target === null && $card['rank'] === 13)
-                    || ($target !== null && $card['rank'] === $target['rank'] - 1 && $card['color'] !== $target['color'])) {
-                    $moves[] = [
-                        'type' => 'move',
-                        'source' => 'foundation:'.$suit,
-                        'destination' => 'tableau:'.$destinationIndex,
-                        'card_id' => $card['id'],
-                    ];
+                $card = $foundation[array_key_last($foundation)];
+                foreach ($state['tableau'] as $destinationIndex => $targetPile) {
+                    $target = $targetPile === [] ? null : $targetPile[array_key_last($targetPile)];
+                    if (($target === null && $card['rank'] === 13)
+                        || ($target !== null && $card['rank'] === $target['rank'] - 1 && $card['color'] !== $target['color'])) {
+                        $moves[] = [
+                            'type' => 'move',
+                            'source' => 'foundation:'.$suit,
+                            'destination' => 'tableau:'.$destinationIndex,
+                            'card_id' => $card['id'],
+                        ];
+                    }
                 }
             }
         }
@@ -280,13 +282,13 @@ final class SolitaireRules
         return $moves;
     }
 
-    public static function hint(array $state): ?array
+    public static function hint(array $state, bool $allowFoundationReturn = false): ?array
     {
         if (($state['status'] ?? null) !== 'active') {
             return null;
         }
 
-        $moves = self::legalMoves($state);
+        $moves = self::legalMoves($state, $allowFoundationReturn);
         if ($moves !== []) {
             return $moves[0];
         }
