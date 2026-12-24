@@ -73,14 +73,16 @@ final class SolitaireGameService
                 'created_at' => now(),
             ]);
 
-            DB::table('solitaire_classic_statistics')->updateOrInsert(
-                ['player_id' => $playerId, 'draw_mode' => $drawMode],
-                [
-                    'games_started' => DB::raw('games_started + 1'),
-                    'updated_at' => now(),
-                    'created_at' => now(),
-                ],
-            );
+            DB::table('solitaire_classic_statistics')->insertOrIgnore([
+                'player_id' => $playerId,
+                'draw_mode' => $drawMode,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            DB::table('solitaire_classic_statistics')
+                ->where('player_id', $playerId)
+                ->where('draw_mode', $drawMode)
+                ->increment('games_started');
 
             return $game->refresh();
         });
@@ -205,7 +207,11 @@ final class SolitaireGameService
             DB::table('solitaire_classic_statistics')
                 ->where('player_id', $playerId)
                 ->where('draw_mode', $locked->draw_mode)
-                ->increment('games_abandoned');
+                ->update([
+                    'games_abandoned' => DB::raw('games_abandoned + 1'),
+                    'total_seconds' => DB::raw('total_seconds + '.(int) $locked->elapsed_seconds),
+                    'updated_at' => now(),
+                ]);
 
             return $locked->refresh();
         });

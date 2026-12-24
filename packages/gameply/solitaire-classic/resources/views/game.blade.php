@@ -195,19 +195,22 @@
         const card=event.target.closest('[data-card-id]');if(!card||!game||busy)return;
         const source=card.dataset.source,cardId=card.dataset.cardId;
         if(selected&&selected.card_id===cardId){selected=null;render();return;}
-        if(selected){act('move',{source:selected.source,destination:source,card_id:selected.card_id});return;}
+        if(selected){if(selected.source===source){selected=null;render();return;}act('move',{source:selected.source,destination:source,card_id:selected.card_id});return;}
         selected={source,card_id:cardId};render();
     }
     $('newGame').addEventListener('click',start);
     $('draw').addEventListener('click',()=>{if(!game)return;act('draw');});
     $('undo').addEventListener('click',undo);$('hint').addEventListener('click',hint);$('abandon').addEventListener('click',abandon);
-    $('tableau').addEventListener('click',onCardClick);$('wastePile').addEventListener('click',onCardClick);
+    $('tableau').addEventListener('click',event=>{
+        const card=event.target.closest('[data-card-id]');
+        if(card){onCardClick(event);return;}
+        const column=event.target.closest('[data-pile]');
+        if(column&&selected)act('move',{source:selected.source,destination:column.dataset.pile,card_id:selected.card_id});
+    });
+    $('wastePile').addEventListener('click',onCardClick);
     $('foundations').addEventListener('click',event=>{
         const pile=event.target.closest('[data-pile]');if(!pile||!selected)return;
         act('move',{source:selected.source,destination:pile.dataset.pile,card_id:selected.card_id});
-    });
-    $('tableau').addEventListener('click',event=>{
-        const column=event.target.closest('[data-pile]');if(column&&selected&&!event.target.closest('[data-card-id]'))act('move',{source:selected.source,destination:column.dataset.pile,card_id:selected.card_id});
     });
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&selected){selected=null;render();}});
     load().catch(error=>announce(error.message,true));
