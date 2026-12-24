@@ -82,13 +82,16 @@ final class SolitaireStateValidatorTest extends TestCase
     public function test_non_king_cannot_start_an_empty_tableau_column(): void
     {
         $state = SolitaireRules::newState(SolitaireDeck::ordered(), 'draw-one');
-        $card = array_pop($state['tableau'][0]);
-        $card['rank'] = 12;
-        $card['id'] = 'spades-Q';
+        $card = array_pop($state['stock']);
+        $card['face_up'] = true;
         $state['waste'][] = $card;
+        $king = array_pop($state['tableau'][0]);
+        $king['face_up'] = false;
+        $state['stock'][] = $king;
+        SolitaireStateValidator::assertState($state);
 
         $this->expectException(InvalidArgumentException::class);
-        SolitaireRules::move($state, 'waste:0', 'tableau:0', 'spades-Q');
+        SolitaireRules::move($state, 'waste:0', 'tableau:0', $card['id']);
     }
 
     public function test_state_with_duplicate_card_is_rejected(): void
