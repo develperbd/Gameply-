@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use Gameply\SolitaireClassic\Models\SolitaireGame;
+use App\Models\User;
 use Gameply\SolitaireClassic\Services\SolitaireGameService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +14,31 @@ use Tests\TestCase;
 final class SolitaireClassicGameServiceTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_active_game_response_hides_stock_and_face_down_tableau_identities(): void
+    {
+        $user = User::query()->create([
+            'username' => 'solitaire-player',
+            'name' => 'Solitaire Player',
+            'email' => 'solitaire-player@example.test',
+            'password' => 'password',
+            'status' => 'active',
+        ]);
+        app(SolitaireGameService::class)->createGame((string) $user->getAuthIdentifier(), 'draw-one');
+
+        $response = $this->actingAs($user)->getJson('/solitaire-classic/games/current');
+
+        $response->assertOk()
+            ->assertJsonMissingPath('data.state.stock')
+            ->assertJsonMissingPath('data.revealed_deck')
+            ->assertJsonMissingPath('data.nonce');
+
+        $tableau = $response->json('data.state.tableau');
+        $hidden = collect($tableau)->flatten(1)->filter(static fn (array $card): bool => $card['face_up'] === false);
+
+        self::assertNotEmpty($hidden);
+        $hidden->each(static fn (array $card) => self::assertSame(['face_up'], array_keys($card)));
+    }
 
     public function test_new_game_persists_encrypted_state_and_initial_snapshot(): void
     {
