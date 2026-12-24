@@ -18,7 +18,7 @@ final class SolitaireStateValidator
 
         $seen = [];
         foreach ($deck as $card) {
-            if (! is_array($card) || ! isset($card['id'], $card['rank'], $card['suit'], $card['color'])) {
+            if (! is_array($card) || ! isset($card['id'], $card['rank'], $card['rank_label'], $card['suit'], $card['color'])) {
                 throw new InvalidArgumentException('Every card must have a complete canonical identity.');
             }
 
@@ -31,8 +31,11 @@ final class SolitaireStateValidator
             $expectedId = $suit.'-'.match ($rank) {
                 1 => 'A', 11 => 'J', 12 => 'Q', 13 => 'K', default => (string) $rank,
             };
+            $expectedLabel = match ($rank) {
+                1 => 'A', 11 => 'J', 12 => 'Q', 13 => 'K', default => (string) $rank,
+            };
             $expectedColor = in_array($suit, ['hearts', 'diamonds'], true) ? 'red' : 'black';
-            if ($card['id'] !== $expectedId || $card['color'] !== $expectedColor || isset($seen[$expectedId])) {
+            if ($card['id'] !== $expectedId || $card['rank_label'] !== $expectedLabel || $card['color'] !== $expectedColor || isset($seen[$expectedId])) {
                 throw new InvalidArgumentException('The deck contains a duplicate or inconsistent card identity.');
             }
             $seen[$expectedId] = true;
@@ -59,7 +62,7 @@ final class SolitaireStateValidator
         $collect = static function (array $pile, string $pileType) use (&$cards): void {
             $faceUpSeen = false;
             foreach ($pile as $card) {
-                if (! is_array($card) || ! isset($card['id'], $card['rank'], $card['suit'], $card['color'], $card['face_up'])) {
+                if (! is_array($card) || ! isset($card['id'], $card['rank'], $card['rank_label'], $card['suit'], $card['color'], $card['face_up'])) {
                     throw new InvalidArgumentException('The game contains a malformed card.');
                 }
                 $suit = $card['suit'];
@@ -70,8 +73,11 @@ final class SolitaireStateValidator
                 $expectedId = $suit.'-'.match ($rank) {
                     1 => 'A', 11 => 'J', 12 => 'Q', 13 => 'K', default => (string) $rank,
                 };
+                $expectedLabel = match ($rank) {
+                    1 => 'A', 11 => 'J', 12 => 'Q', 13 => 'K', default => (string) $rank,
+                };
                 $expectedColor = in_array($suit, ['hearts', 'diamonds'], true) ? 'red' : 'black';
-                if ($card['id'] !== $expectedId || $card['color'] !== $expectedColor || ! is_bool($card['face_up'])) {
+                if ($card['id'] !== $expectedId || $card['rank_label'] !== $expectedLabel || $card['color'] !== $expectedColor || ! is_bool($card['face_up'])) {
                     throw new InvalidArgumentException('The game contains an inconsistent card identity or face state.');
                 }
                 if (isset($cards[$card['id']])) {

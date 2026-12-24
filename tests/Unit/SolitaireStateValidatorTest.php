@@ -94,6 +94,15 @@ final class SolitaireStateValidatorTest extends TestCase
         SolitaireRules::move($state, 'waste:0', 'tableau:0', $card['id']);
     }
 
+    public function test_waste_move_must_reference_the_actual_exposed_card(): void
+    {
+        $state = SolitaireRules::newState(SolitaireDeck::shuffled(), 'draw-one');
+        $state = SolitaireRules::draw($state);
+
+        $this->expectException(InvalidArgumentException::class);
+        SolitaireRules::move($state, 'waste:0', 'tableau:0', 'forged-card-id');
+    }
+
     public function test_state_with_duplicate_card_is_rejected(): void
     {
         $state = SolitaireRules::newState(SolitaireDeck::shuffled(), 'draw-one');

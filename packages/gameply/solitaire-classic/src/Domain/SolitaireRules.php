@@ -323,6 +323,10 @@ final class SolitaireRules
         $top = array_key_last($pile);
         $selected = $type === 'waste' ? $top : null;
 
+        if ($type === 'waste' && $cardId !== null && $pile[$top]['id'] !== $cardId) {
+            return [];
+        }
+
         if ($type === 'tableau') {
             foreach ($pile as $position => $card) {
                 if ($card['id'] === $cardId) {
