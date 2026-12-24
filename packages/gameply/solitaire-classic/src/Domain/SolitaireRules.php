@@ -101,7 +101,8 @@ final class SolitaireRules
         [$sourceType, $sourceIndex] = self::parsePile($source);
         [$destinationType, $destinationIndex] = self::parsePile($destination);
 
-        if ($source === $destination || $destinationType === 'stock' || $destinationType === 'waste') {
+        if ($source === $destination || $destinationType === 'stock' || $destinationType === 'waste'
+            || ($sourceType === 'foundation' && $destinationType === 'foundation')) {
             throw new InvalidArgumentException('Invalid move destination.');
         }
 
@@ -255,6 +256,26 @@ final class SolitaireRules
             }
         }
 
+        foreach ($state['foundations'] as $suit => $foundation) {
+            if ($foundation === []) {
+                continue;
+            }
+
+            $card = $foundation[array_key_last($foundation)];
+            foreach ($state['tableau'] as $destinationIndex => $targetPile) {
+                $target = $targetPile === [] ? null : $targetPile[array_key_last($targetPile)];
+                if (($target === null && $card['rank'] === 13)
+                    || ($target !== null && $card['rank'] === $target['rank'] - 1 && $card['color'] !== $target['color'])) {
+                    $moves[] = [
+                        'type' => 'move',
+                        'source' => 'foundation:'.$suit,
+                        'destination' => 'tableau:'.$destinationIndex,
+                        'card_id' => $card['id'],
+                    ];
+                }
+            }
+        }
+
         return $moves;
     }
 
@@ -313,6 +334,7 @@ final class SolitaireRules
         $pile = match ($type) {
             'tableau' => $state['tableau'][$index],
             'waste' => $state['waste'],
+            'foundation' => $state['foundations'][$index],
             default => [],
         };
 
@@ -321,9 +343,9 @@ final class SolitaireRules
         }
 
         $top = array_key_last($pile);
-        $selected = $type === 'waste' ? $top : null;
+        $selected = in_array($type, ['waste', 'foundation'], true) ? $top : null;
 
-        if ($type === 'waste' && $cardId !== null && $pile[$top]['id'] !== $cardId) {
+        if (in_array($type, ['waste', 'foundation'], true) && $cardId !== null && $pile[$top]['id'] !== $cardId) {
             return [];
         }
 
@@ -387,6 +409,8 @@ final class SolitaireRules
             array_splice($state['tableau'][$index], -$count);
         } elseif ($type === 'waste') {
             array_pop($state['waste']);
+        } elseif ($type === 'foundation') {
+            array_pop($state['foundations'][$index]);
         }
     }
 }

@@ -218,7 +218,6 @@
         const card=event.target.closest('[data-card-id]');if(!card||!game||busy)return;
         const source=card.dataset.source,cardId=card.dataset.cardId;
         if(selected&&selected.card_id===cardId){selected=null;render();return;}
-        if(source.startsWith('foundation:')&&!selected)return;
         if(selected){
             if(selected.source===source){selected=null;render();return;}
             if(source.startsWith('waste:')){announce('Cards cannot be moved onto the waste pile.');return;}
@@ -238,7 +237,8 @@
     });
     $('wastePile').addEventListener('click',onCardClick);
     $('foundations').addEventListener('click',event=>{
-        const pile=event.target.closest('[data-pile]');if(!pile||!selected)return;
+        const pile=event.target.closest('[data-pile]');if(!pile||!selected||selected.source===pile.dataset.pile)return;
+        if(selected.source.startsWith('foundation:')){announce('A foundation card can only move back to a tableau column.');return;}
         act('move',{source:selected.source,destination:pile.dataset.pile,card_id:selected.card_id});
     });
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&selected){selected=null;render();}});
