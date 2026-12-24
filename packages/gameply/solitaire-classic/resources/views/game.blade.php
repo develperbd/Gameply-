@@ -177,7 +177,7 @@
                     if(replay.data.moves.length===0){const empty=document.createElement('li');empty.textContent='No recorded moves.';moveList.appendChild(empty);}
                     replay.data.moves.forEach(move=>{
                         const item=document.createElement('li');
-                        const details=[String(move.sequence),move.action,move.source,move.destination,(move.card_ids||[]).join(', '),move.created_at?new Date(move.created_at).toLocaleString():null].filter(Boolean);
+                        const details=[String(move.sequence),move.action_type,move.source,move.destination,(move.card_ids||[]).join(', '),move.created_at?new Date(move.created_at).toLocaleString():null].filter(Boolean);
                         item.textContent=details.join(' · ');moveList.appendChild(item);
                     });
                     $('replayDetails').hidden=false;
