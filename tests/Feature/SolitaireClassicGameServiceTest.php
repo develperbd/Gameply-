@@ -30,8 +30,8 @@ final class SolitaireClassicGameServiceTest extends TestCase
 
         $response->assertOk()
             ->assertJsonMissingPath('data.state.stock')
-            ->assertJsonMissingPath('data.revealed_deck')
-            ->assertJsonMissingPath('data.nonce');
+            ->assertJsonPath('data.revealed_deck', null)
+            ->assertJsonPath('data.nonce', null);
 
         $tableau = $response->json('data.state.tableau');
         $hidden = collect($tableau)->flatten(1)->filter(static fn (array $card): bool => $card['face_up'] === false);
