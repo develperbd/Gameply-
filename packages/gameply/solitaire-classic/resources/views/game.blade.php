@@ -209,7 +209,12 @@
         const card=event.target.closest('[data-card-id]');if(!card||!game||busy)return;
         const source=card.dataset.source,cardId=card.dataset.cardId;
         if(selected&&selected.card_id===cardId){selected=null;render();return;}
-        if(selected){if(selected.source===source){selected=null;render();return;}act('move',{source:selected.source,destination:source,card_id:selected.card_id});return;}
+        if(selected){
+            if(selected.source===source){selected=null;render();return;}
+            if(source.startsWith('waste:')){announce('Cards cannot be moved onto the waste pile.');return;}
+            if(source.startsWith('foundation:')){announce('Foundation cards cannot be moved in this version.');return;}
+            act('move',{source:selected.source,destination:source,card_id:selected.card_id});return;
+        }
         selected={source,card_id:cardId};render();
     }
     $('newGame').addEventListener('click',start);
