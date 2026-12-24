@@ -10,6 +10,11 @@ return new class extends Migration
 {
     public function up(): void
     {
+        Schema::create('solitaire_classic_player_locks', function (Blueprint $table): void {
+            $table->string('player_id', 128)->primary();
+            $table->timestamp('created_at')->useCurrent();
+        });
+
         Schema::create('solitaire_classic_games', function (Blueprint $table): void {
             $table->id();
             $table->uuid('uuid')->unique();
@@ -20,7 +25,7 @@ return new class extends Migration
             $table->longText('state');
             $table->longText('initial_state');
             $table->char('commitment', 64);
-            $table->char('nonce', 64);
+            $table->longText('nonce');
             $table->unsignedInteger('state_version')->default(1);
             $table->unsignedInteger('snapshot_sequence')->default(1);
             $table->unsignedInteger('moves_count')->default(0);
@@ -81,5 +86,6 @@ return new class extends Migration
         Schema::dropIfExists('solitaire_classic_snapshots');
         Schema::dropIfExists('solitaire_classic_moves');
         Schema::dropIfExists('solitaire_classic_games');
+        Schema::dropIfExists('solitaire_classic_player_locks');
     }
 };

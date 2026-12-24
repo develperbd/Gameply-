@@ -23,6 +23,15 @@ final class SolitaireGameService
         }
 
         return DB::transaction(function () use ($playerId, $drawMode): SolitaireGame {
+            DB::table('solitaire_classic_player_locks')->insertOrIgnore([
+                'player_id' => $playerId,
+                'created_at' => now(),
+            ]);
+            DB::table('solitaire_classic_player_locks')
+                ->where('player_id', $playerId)
+                ->lockForUpdate()
+                ->first();
+
             $created = SolitaireGame::query()
                 ->where('player_id', $playerId)
                 ->where('created_at', '>=', now()->subHour())
@@ -110,10 +119,19 @@ final class SolitaireGameService
             SolitaireStateValidator::assertState($before);
 
             if ($action === 'draw') {
-                $after = SolitaireRules::draw($before);
-                $source = 'stock';
-                $destination = 'waste';
-                $cardIds = [];
+                if ($before['stock'] === []) {
+                    $after = SolitaireRules::draw($before);
+                    $action = 'recycle';
+                    $source = 'waste';
+                    $destination = 'stock';
+                    $cardIds = array_column($before['waste'], 'id');
+                } else {
+                    $after = SolitaireRules::draw($before);
+                    $source = 'stock';
+                    $destination = 'waste';
+                    $newWaste = array_slice($after['waste'], count($before['waste']));
+                    $cardIds = array_column($newWaste, 'id');
+                }
             } elseif ($action === 'move') {
                 $source = $input['source'] ?? '';
                 $destination = $input['destination'] ?? '';
@@ -122,7 +140,7 @@ final class SolitaireGameService
                     throw ValidationException::withMessages(['move' => 'A source, destination and card ID are required.']);
                 }
                 $after = SolitaireRules::move($before, $source, $destination, $cardId);
-                $cardIds = [$cardId];
+                $cardIds = $this->cardsAddedToDestination($before, $after, $destination);
             } else {
                 throw ValidationException::withMessages(['action' => 'Unsupported Solitaire action.']);
             }
@@ -229,6 +247,19 @@ final class SolitaireGameService
         }
 
         return SolitaireRules::hint($owned->state);
+    }
+
+    private function cardsAddedToDestination(array $before, array $after, string $destination): array
+    {
+        [$type, $index] = explode(':', $destination, 2);
+        $beforePile = $type === 'foundation'
+            ? ($before['foundations'][$index] ?? [])
+            : ($before['tableau'][(int) $index] ?? []);
+        $afterPile = $type === 'foundation'
+            ? ($after['foundations'][$index] ?? [])
+            : ($after['tableau'][(int) $index] ?? []);
+
+        return array_column(array_slice($afterPile, count($beforePile)), 'id');
     }
 
     private function persistTransition(

@@ -16,6 +16,7 @@ final class SolitaireGame extends Model
     {
         return [
             'deck' => 'encrypted:array',
+            'nonce' => 'encrypted',
             'state' => 'encrypted:array',
             'initial_state' => 'encrypted:array',
             'moves_count' => 'integer',
