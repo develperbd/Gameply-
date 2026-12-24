@@ -68,7 +68,7 @@ final class SolitaireController
 
         $validated = $request->validate([
             'action' => ['required', 'in:draw,move'],
-            'source' => ['required_if:action,move', 'nullable', 'string', 'max:32', 'regex:/^(tableau:[0-6]|waste:0)$/'],
+            'source' => ['required_if:action,move', 'nullable', 'string', 'max:32', 'regex:/^(tableau:[0-6]|waste:0|foundation:(clubs|diamonds|hearts|spades))$/'],
             'destination' => ['required_if:action,move', 'nullable', 'string', 'max:32', 'regex:/^(tableau:[0-6]|foundation:(clubs|diamonds|hearts|spades))$/'],
             'card_id' => ['required_if:action,move', 'nullable', 'string', 'max:20', 'regex:/^(clubs|diamonds|hearts|spades)-(A|[2-9]|10|J|Q|K)$/'],
             'idempotency_key' => ['required', 'string', 'max:100', 'regex:/^[A-Za-z0-9._:-]+$/'],
