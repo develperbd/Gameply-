@@ -460,15 +460,9 @@ final class SolitaireGameService
 
     private function resultForExistingMove(SolitaireGame $current, SolitaireMove $move): SolitaireGame
     {
-        $result = clone $current;
-        $result->setAttribute('state', $move->after_state);
-        $result->setAttribute('state_version', (int) $move->state_version + 1);
-        $result->setAttribute('snapshot_sequence', (int) $move->sequence);
-        $result->setAttribute('moves_count', (int) ($move->metadata['moves_count'] ?? $move->after_state['moves'] ?? 0));
-        $result->setAttribute('status', (string) ($move->metadata['status'] ?? $move->after_state['status'] ?? 'active'));
-        $result->setAttribute('elapsed_seconds', (int) ($move->metadata['elapsed_seconds'] ?? $current->elapsed_seconds));
-
-        return $result;
+        // A retry can arrive after newer actions have already committed. Return the
+        // authoritative current row instead of rewinding the client to this old move.
+        return $current;
     }
 
     private function existingMove(SolitaireGame $game, string $key, string $payloadHash): ?SolitaireMove
