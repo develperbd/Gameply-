@@ -1,0 +1,38 @@
+# Core Platform Feature 4: Admin Operations Console — Product and Engineering Specification
+
+## Product intent
+A secure administration interface for module status, queues, scheduled tasks, health, users and system operations.
+
+## Functional scope and lifecycle
+Define admin dashboard modules, operational permissions, module controls, queue/job inspection, retry/failed-job review, maintenance mode, feature flags and safe diagnostics. Sensitive values must be redacted.
+
+## Proposed data model
+admin_operation_events, operational_permissions, feature_flags, maintenance_windows, job_review_records
+
+## Architecture requirements
+- Implement as a first-party Laravel core capability with clear service boundaries, contracts and dependency injection.
+- Keep optional providers/adapters replaceable; core must remain functional without a specific external vendor.
+- Include configuration, migrations, routes/policies where needed, admin UI, localization, tests, documentation and upgrade notes.
+- Document operational runbooks, failure states, compatibility and backward-compatibility policy.
+
+## Security and reliability
+RBAC/least privilege, step-up confirmation for destructive actions, branch isolation, CSRF, redaction and complete audit history.
+- Enforce authentication, authorization, ownership and branch/tenant isolation across web, API, jobs, exports and scheduled tasks.
+- Use transactions, idempotency, safe serialization, rate limits, structured errors and audit logging.
+
+## Acceptance tests
+1. Unit tests for policy, lifecycle and edge cases.
+2. Feature tests for routes, middleware, roles and branch/tenant isolation.
+3. Database migration/rollback/reapply, constraints and transaction tests.
+4. Clean installation and upgrade from supported prior schema.
+5. Security tests for privilege escalation, tampering, secret leakage and cross-tenant access.
+6. Integration tests with modules, queue, storage and replaceable adapters.
+7. UI/browser tests for admin workflows, accessibility, validation and error states.
+8. Failure tests for timeout, partial failure, retry, rollback and recovery.
+9. Documentation/runbook and operational smoke tests.
+
+## Definition of done
+No TODOs/stubs; final-head CI green; independent security review resolved; manual QA and recovery evidence recorded; docs/runbooks complete; merge only after all gates pass.
+
+## Scope note
+Specification only; this PR does not claim implementation is complete.
