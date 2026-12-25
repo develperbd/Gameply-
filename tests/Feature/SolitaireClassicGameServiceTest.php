@@ -147,6 +147,22 @@ final class SolitaireClassicGameServiceTest extends TestCase
         self::assertSame(1, SolitaireGame::query()->where('player_id', 'player-105')->first()->moves_count);
     }
 
+    public function test_delayed_idempotent_retry_returns_the_latest_authoritative_state(): void
+    {
+        $service = app(SolitaireGameService::class);
+        $game = $service->createGame('player-delayed-retry', 'draw-one');
+
+        $first = $service->act($game, 'player-delayed-retry', 'draw', [], 'delayed-retry-key', 1);
+        $latest = $service->act($first, 'player-delayed-retry', 'draw', [], 'second-draw-key', 2);
+        $retry = $service->act($latest, 'player-delayed-retry', 'draw', [], 'delayed-retry-key', 1);
+
+        self::assertSame($latest->state, $retry->state);
+        self::assertSame($latest->state_version, $retry->state_version);
+        self::assertSame($latest->snapshot_sequence, $retry->snapshot_sequence);
+        self::assertSame($latest->moves_count, $retry->moves_count);
+        self::assertSame(2, SolitaireGame::query()->where('player_id', 'player-delayed-retry')->first()->moves_count);
+    }
+
     public function test_a_different_player_cannot_change_another_players_game(): void
     {
         $game = app(SolitaireGameService::class)->createGame('owner-1', 'draw-three');
