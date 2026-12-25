@@ -113,7 +113,7 @@ final class SolitaireGameService
             $existing = $this->existingMove($locked, $idempotencyKey, $payloadHash);
 
             if ($existing !== null) {
-                return $this->resultForExistingMove($locked, $existing);
+                return $this->resultForExistingMove($locked);
             }
 
             $this->assertActiveVersion($locked, $stateVersion);
@@ -458,7 +458,7 @@ final class SolitaireGameService
         ]);
     }
 
-    private function resultForExistingMove(SolitaireGame $current, SolitaireMove $move): SolitaireGame
+    private function resultForExistingMove(SolitaireGame $current): SolitaireGame
     {
         // A retry can arrive after newer actions have already committed. Return the
         // authoritative current row instead of rewinding the client to this old move.
