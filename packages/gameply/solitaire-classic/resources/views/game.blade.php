@@ -154,8 +154,8 @@
         $('abandon').disabled=busy||game.status!=='active';
         $('drawMode').disabled=!!game&&game.status==='active';
         $('newGame').disabled=busy||!!(game&&game.status==='active');
-        if(game.status==='won'){showStatus('Congratulations — all 52 cards are in the foundations. Your deck can now be verified.');$('integrity').textContent='Completed deck and nonce are available for commitment verification.';}
-        else if(game.status==='abandoned'){showStatus('Game abandoned. Start a new game whenever you are ready.');}
+        if(game.status==='won'){clearInterval(timerHandle);showStatus('Congratulations — all 52 cards are in the foundations. Your deck can now be verified.');$('integrity').textContent='Completed deck and nonce are available for commitment verification.';}
+        else if(game.status==='abandoned'){clearInterval(timerHandle);showStatus('Game abandoned. Start a new game whenever you are ready.');}
         else if(selected){showStatus('Selected card. Choose a destination pile or another valid card.');}
         else{showStatus('Select a face-up card to move, or draw from stock.');}
         if(lastError)showStatus(lastError,true);
