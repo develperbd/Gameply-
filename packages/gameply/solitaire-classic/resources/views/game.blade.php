@@ -268,6 +268,9 @@
         act('move',{source:selected.source,destination:pile.dataset.pile,card_id:selected.card_id});
     }
     function activatePileWithKeyboard(event){
+        // Let native button keyboard activation select/move cards. This handler is
+        // only for focusable pile surfaces, not the card buttons inside those piles.
+        if(event.target.closest('[data-card-id]'))return;
         if(event.key!=='Enter'&&event.key!==' ')return;
         const pile=event.target.closest('[data-pile]');if(!pile)return;
         event.preventDefault();moveSelectedToPile(pile);
