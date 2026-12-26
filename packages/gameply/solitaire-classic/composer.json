@@ -1,0 +1,32 @@
+{
+  "name": "gameply/solitaire-classic",
+  "description": "Standalone Klondike Solitaire game engine and Laravel add-on for Gameply.",
+  "type": "library",
+  "license": "proprietary",
+  "require": {
+    "illuminate/auth": "^13.0",
+    "illuminate/cache": "^13.0",
+    "illuminate/contracts": "^13.0",
+    "illuminate/database": "^13.0",
+    "illuminate/http": "^13.0",
+    "illuminate/routing": "^13.0",
+    "illuminate/support": "^13.0",
+    "illuminate/validation": "^13.0",
+    "illuminate/view": "^13.0",
+    "php": "^8.3"
+  },
+  "autoload": {
+    "psr-4": {
+      "Gameply\\SolitaireClassic\\": "src/"
+    }
+  },
+  "minimum-stability": "stable",
+  "prefer-stable": true,
+  "extra": {
+    "laravel": {
+      "providers": [
+        "Gameply\\SolitaireClassic\\SolitaireClassicServiceProvider"
+      ]
+    }
+  }
+}

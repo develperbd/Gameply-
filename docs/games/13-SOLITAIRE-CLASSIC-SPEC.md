@@ -2,7 +2,7 @@
 
 **Module ID:** `gameply.solitaire-classic`  
 **Catalog slot:** 13 — Classic solo card games  
-**Status:** Requirements baseline; implementation not yet claimed.  
+**Status:** Implementation in progress; not approved for release or merge.  
 **Mode:** Free single-player Klondike practice. No payments, wagering, cash prizes, wallets, withdrawals, or redeemable points.
 
 ## 1. Product objective
@@ -156,4 +156,4 @@ Required package elements:
 
 Do not mark Solitaire Classic complete or merge its implementation until the standalone package, full legal gameplay, original UI, secure server-side state, replay verification, documentation, all unit/feature/security/MySQL tests, clean-host install/rollback, and CI checks pass. Manual browser QA and independent security review remain production-release gates.
 
-This document is a requirements baseline only; it does not claim implementation or test completion.
+This document remains the acceptance baseline. The current branch contains a partial implementation; it is not complete or release-approved until every definition-of-done gate above is verified.
