@@ -54,6 +54,58 @@ final class SolitaireReplayVerifierTest extends TestCase
         self::assertFalse($result['won']);
     }
 
+    public function test_replay_verifies_branching_history_after_multiple_undos(): void
+    {
+        $uuid = 'solitaire-branching-replay';
+        $nonce = str_repeat('c', 64);
+        $deck = SolitaireDeck::ordered();
+        $initial = SolitaireRules::newState($deck, 'draw-one');
+        $commitment = SolitaireDeck::commitment($uuid, $nonce, $deck);
+        $current = $initial;
+        $undoStack = [];
+        $moves = [];
+
+        $record = static function (string $type, array $before, array $after, array $cardIds = []): array {
+            return [
+                'action_type' => $type,
+                'source' => $type === 'draw' ? 'stock' : null,
+                'destination' => $type === 'draw' ? 'waste' : null,
+                'card_ids' => $cardIds,
+                'before_state' => $before,
+                'after_state' => $after,
+                'before_hash' => hash('sha256', json_encode($before, JSON_THROW_ON_ERROR)),
+                'after_hash' => hash('sha256', json_encode($after, JSON_THROW_ON_ERROR)),
+            ];
+        };
+
+        foreach (['draw', 'draw', 'undo', 'draw', 'undo', 'undo'] as $action) {
+            $before = $current;
+            if ($action === 'draw') {
+                $undoStack[] = $current;
+                $current = SolitaireRules::draw($current);
+                $newCards = array_slice($current['waste'], count($before['waste']));
+                $moves[] = $record('draw', $before, $current, array_column($newCards, 'id'));
+            } else {
+                $current = array_pop($undoStack);
+                $moves[] = $record('undo', $before, $current);
+            }
+        }
+
+        $result = SolitaireReplayVerifier::verify(
+            $uuid,
+            $nonce,
+            $deck,
+            $initial,
+            $moves,
+            $current,
+            $commitment,
+        );
+
+        self::assertTrue($result['valid']);
+        self::assertSame(6, $result['verified_moves']);
+        self::assertSame($initial, $current);
+    }
+
     public function test_replay_rejects_a_tampered_transition_hash(): void
     {
         $uuid = 'solitaire-test-game';
