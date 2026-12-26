@@ -16,6 +16,7 @@ This checklist is a release gate for PR #28. Mark an item complete only when the
 - [ ] Undo after draw, tableau move, foundation move and multiple consecutive undos
 - [ ] Delayed duplicate request after later moves; UI must retain latest authoritative state
 - [ ] Restart same deal, abandon, start new game and statistics update
+- [ ] Elapsed timer stops immediately when a game is won or abandoned
 - [ ] Completed-game replay and tampered replay rejection
 - [ ] Keyboard-only operation: focus a face-up tableau card and activate with Enter/Space; then focus a destination pile and activate it
 - [ ] Keyboard-only operation: focus a foundation card and activate it without the pile shortcut intercepting the button
