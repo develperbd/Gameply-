@@ -131,7 +131,7 @@ final class SolitaireClassicGameServiceTest extends TestCase
         self::assertSame($undone->state_version, $retry->state_version);
         self::assertSame($undone->snapshot_sequence, $retry->snapshot_sequence);
         self::assertSame(0, $retry->moves_count);
-        self::assertSame(2, SolitaireMove::query()->where('game_id', $game->getKey())->count());
+        self::assertSame(2, DB::table('solitaire_classic_moves')->where('game_id', $game->getKey())->count());
     }
 
     public function test_same_idempotency_key_cannot_be_reused_for_a_different_action(): void
