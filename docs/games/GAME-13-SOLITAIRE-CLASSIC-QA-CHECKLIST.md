@@ -17,7 +17,9 @@ This checklist is a release gate for PR #28. Mark an item complete only when the
 - [ ] Delayed duplicate request after later moves; UI must retain latest authoritative state
 - [ ] Restart same deal, abandon, start new game and statistics update
 - [ ] Completed-game replay and tampered replay rejection
-- [ ] Keyboard-only operation and visible focus for every action
+- [ ] Keyboard-only operation: focus a face-up tableau card and activate with Enter/Space; then focus a destination pile and activate it
+- [ ] Keyboard-only operation: focus a foundation card and activate it without the pile shortcut intercepting the button
+- [ ] Visible focus for every action
 - [ ] Screen-reader labels and selected-card/target announcements
 - [ ] Reduced-motion and sound/mute behavior if exposed
 - [ ] Disabled-module behavior and direct route access when disabled
